@@ -31,3 +31,9 @@ jobs:
             $size=(Get-ChildItem -LiteralPath $installed -Recurse -File | Measure-Object Length -Sum).Sum
             Write-Host ('INSTALLED_SKARVIK_GIB='+[math]::Round($size/1GB,2))
           }
+
+          $saved=Join-Path $src 'Saved'
+          foreach($folder in @(Get-ChildItem -LiteralPath $saved -Directory)){
+            $size=(Get-ChildItem -LiteralPath $folder.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+            if($size -gt 100MB){Write-Host ('PROJECT_SAVED '+$folder.Name+' GIB='+[math]::Round($size/1GB,2))}
+          }
