@@ -266,6 +266,16 @@ bool AAnomaliaZPrigimaliaVehiclePawn::HasDriver() const
     return GetController() != nullptr || ParkedSurvivor.IsValid();
 }
 
+namespace
+{
+    bool HasFiveSeatCabin(FName VehicleId)
+    {
+        static const TSet<FName> Types = {TEXT("car"), TEXT("suv"), TEXT("pickup"),
+            TEXT("police"), TEXT("gendarmerie")};
+        return Types.Contains(VehicleId);
+    }
+}
+
 int32 AAnomaliaZPrigimaliaVehiclePawn::FindAvailablePassengerSeat() const
 {
     static const TSet<FName> TwoRiderTypes = {TEXT("motorcycle"), TEXT("quad"), TEXT("scooter"),
@@ -274,7 +284,7 @@ int32 AAnomaliaZPrigimaliaVehiclePawn::FindAvailablePassengerSeat() const
     const bool bAir = Definition.Domain == EAnomaliaZPrigimaliaVehicleDomain::Air;
     const bool bWater = Definition.Domain == EAnomaliaZPrigimaliaVehicleDomain::Water;
     const bool bCrewTruck = VehicleId == FName(TEXT("m3s")) || VehicleId == FName(TEXT("transport_truck"));
-    if ((!bAir && !bWater && !bCrewTruck && !TwoRiderTypes.Contains(VehicleId)) ||
+    if ((!bAir && !bWater && !bCrewTruck && !HasFiveSeatCabin(VehicleId) && !TwoRiderTypes.Contains(VehicleId)) ||
         GetVelocity().SizeSquared() > FMath::Square(50.f)) return INDEX_NONE;
 
     const int32 SeatCount = Definition.Seats - 1;
@@ -289,6 +299,11 @@ int32 AAnomaliaZPrigimaliaVehiclePawn::FindAvailablePassengerSeat() const
 FVector AAnomaliaZPrigimaliaVehiclePawn::GetPassengerSeatOffset(int32 Seat) const
 {
     if (PassengerSeatOffsets.IsValidIndex(Seat)) return PassengerSeatOffsets[Seat];
+    if (HasFiveSeatCabin(VehicleId))
+    {
+        if (Seat == 0) return FVector(35.f, 42.f, 62.f);
+        return FVector(-65.f, 40.f * (Seat - 2), 62.f);
+    }
     const bool bCoveredTruck = VehicleId == FName(TEXT("transport_truck"));
     if (bCoveredTruck || VehicleId == FName(TEXT("m3s")))
     {
