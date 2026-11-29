@@ -7,7 +7,7 @@ permissions: {}
 jobs:
   inspect:
     runs-on: [self-hosted, Windows, X64, anomalia-ue5]
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - name: Measure known cache directories and volume reserve
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
@@ -19,6 +19,15 @@ jobs:
             ZenDDC=(Join-Path $env:LOCALAPPDATA 'UnrealEngine\Common\Zen\Data')
             ShaderCache=(Join-Path $env:LOCALAPPDATA 'D3DSCache')
             RunnerTemp=$env:RUNNER_TEMP
+            UserTemp=(Join-Path $env:LOCALAPPDATA 'Temp')
+            WindowsTemp='C:\Windows\Temp'
+            UpdateDownloads='C:\Windows\SoftwareDistribution\Download'
+            UnrealLogs=(Join-Path $env:LOCALAPPDATA 'UnrealEngine\AutomationTool\Logs')
+            GoogleDriveCache=(Join-Path $env:LOCALAPPDATA 'Google\DriveFS')
+            CrashDumps=(Join-Path $env:LOCALAPPDATA 'CrashDumps')
+            WindowsCrashDumps='C:\Windows\Minidump'
+            WindowsRepairRecovery='C:\found.000'
+            RunnerDiagnostics=(Join-Path $env:RUNNER_TEMP '..\..\_diag')
           }
           foreach($key in $items.Keys){
             $p=$items[$key]
