@@ -46,7 +46,7 @@ TArray<FAnomaliaZPrigimaliaVehicleDefinition> UAnomaliaZPrigimaliaVehicleCatalog
         MakeVehicle(TEXT("dump_truck"), TEXT("Camion-benne"), D::Ground, 90, 3, 200),
         MakeVehicle(TEXT("snowplow"), TEXT("Chasse-neige"), D::Ground, 60, 2, 60),
         MakeVehicle(TEXT("car"), TEXT("Voiture"), D::Ground, 160, 5, 40),
-        MakeVehicle(TEXT("suv"), TEXT("SUV"), D::Ground, 150, 7, 70),
+        MakeVehicle(TEXT("suv"), TEXT("SUV"), D::Ground, 150, 5, 70),
         MakeVehicle(TEXT("van"), TEXT("Fourgon"), D::Ground, 125, 3, 100),
         MakeVehicle(TEXT("police"), TEXT("Police"), D::Ground, 180, 5, 35, true),
         MakeVehicle(TEXT("gendarmerie"), TEXT("Gendarmerie"), D::Ground, 180, 5, 35, true),
