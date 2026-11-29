@@ -384,6 +384,11 @@ void AAnomaliaZPrigimaliaSurvivor::InputInteract()
 void AAnomaliaZPrigimaliaSurvivor::ServerTryEnterVehicle_Implementation()
 {
     if (!HasAuthority() || !GetController() || Health <= 0.f || !GetWorld() || bSleeping) return;
+    if (auto* Vehicle = Cast<AAnomaliaZPrigimaliaVehiclePawn>(GetAttachParentActor()); Vehicle && Vehicle->IsPassenger(this))
+    {
+        Vehicle->ExitPassenger(this);
+        return;
+    }
     // Door targeting uses the server's view ray, never a client-supplied actor ID.
     FVector Eye;FRotator View;GetActorEyesViewPoint(Eye,View);
     FCollisionQueryParams DoorQuery(SCENE_QUERY_STAT(AnomaliaZPrigimaliaDoorTarget),true);
@@ -437,7 +442,7 @@ void AAnomaliaZPrigimaliaSurvivor::ServerTryEnterVehicle_Implementation()
     for (TActorIterator<AAnomaliaZPrigimaliaVehiclePawn> It(GetWorld()); It; ++It)
     {
         AAnomaliaZPrigimaliaVehiclePawn* Candidate = *It;
-        if (!IsValid(Candidate) || Candidate->HasDriver()) continue;
+        if (!IsValid(Candidate) || !Candidate->HasAvailableCrewSeat()) continue;
         if (!Candidate->CanEnterFrom(this)) continue;
         const float DistanceSquared = FVector::DistSquared(GetActorLocation(), Candidate->GetActorLocation());
         if (DistanceSquared < NearestDistanceSquared)
