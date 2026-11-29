@@ -264,11 +264,63 @@ bool AAnomaliaZPrigimaliaVehiclePawn::HasDriver() const
     return GetController() != nullptr || ParkedSurvivor.IsValid();
 }
 
+bool AAnomaliaZPrigimaliaVehiclePawn::CanBoardPassenger() const
+{
+    static const TSet<FName> TwoRiderTypes = {TEXT("motorcycle"), TEXT("quad"), TEXT("scooter"),
+        TEXT("snowmobile"), TEXT("jetski")};
+    return TwoRiderTypes.Contains(VehicleId) && GetVehicleDefinition().Seats >= 2 &&
+        !Passenger.IsValid() && GetVelocity().SizeSquared() <= FMath::Square(50.f);
+}
+
+bool AAnomaliaZPrigimaliaVehiclePawn::HasAvailableCrewSeat() const
+{
+    return IsDriveReady() && (!HasDriver() || CanBoardPassenger());
+}
+
+bool AAnomaliaZPrigimaliaVehiclePawn::IsPassenger(const AAnomaliaZPrigimaliaSurvivor* Survivor) const
+{
+    return IsValid(Survivor) && Passenger.Get() == Survivor;
+}
+
+void AAnomaliaZPrigimaliaVehiclePawn::ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor)
+{
+    Passenger.Reset();
+    Survivor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+    Survivor->SetActorEnableCollision(true);
+    Survivor->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+    Survivor->ForceNetUpdate();
+}
+
+bool AAnomaliaZPrigimaliaVehiclePawn::ExitPassenger(AAnomaliaZPrigimaliaSurvivor* Survivor)
+{
+    if (!HasAuthority() || !IsPassenger(Survivor) || !CanDriverExitNow() ||
+        GetVelocity().SizeSquared() > FMath::Square(50.f)) return false;
+    FVector ExitLocation;
+    if (!FindSafeDriverExit(Survivor, ExitLocation)) return false;
+    ReleasePassenger(Survivor);
+    Survivor->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
+    return true;
+}
+
 bool AAnomaliaZPrigimaliaVehiclePawn::EnterVehicle(AController* DriverController, AAnomaliaZPrigimaliaSurvivor* Survivor)
 {
-    if (!HasAuthority() || !IsValid(DriverController) || !IsValid(Survivor) || HasDriver() || !IsDriveReady()) return false;
+    if (!HasAuthority() || !IsValid(DriverController) || !IsValid(Survivor) || !HasAvailableCrewSeat()) return false;
     if (Survivor->GetController() != DriverController || Survivor->Health <= 0.f) return false;
-    if (!CanEnterFrom(Survivor)) return false;
+    if (!CanEnterFrom(Survivor) || Survivor->GetAttachParentActor()) return false;
+    if (HasDriver())
+    {
+        if (!CanBoardPassenger() ||
+            !Survivor->AttachToComponent(Collision, FAttachmentTransformRules::SnapToTargetNotIncludingScale))
+            return false;
+        Passenger = Survivor;
+        auto* PassengerMovement = Survivor->GetCharacterMovement();
+        PassengerMovement->StopMovementImmediately();
+        PassengerMovement->DisableMovement();
+        Survivor->SetActorEnableCollision(false);
+        Survivor->SetActorRelativeLocation(PassengerSeatOffset);
+        Survivor->ForceNetUpdate();
+        return true;
+    }
     ClearControls();
     LastControlReceived=GetWorld()->GetTimeSeconds();
     ParkedSurvivor = Survivor;
@@ -419,6 +471,7 @@ void AAnomaliaZPrigimaliaVehiclePawn::GetLifetimeReplicatedProps(TArray<FLifetim
 
 void AAnomaliaZPrigimaliaVehiclePawn::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (HasAuthority() && Passenger.IsValid()) ReleasePassenger(Passenger.Get());
     if(HasAuthority()) for(AAnomaliaZPrigimaliaRailCarriage* Coach : MetroCoaches) if(IsValid(Coach)) Coach->Destroy();
     MetroCoaches.Empty();
     Super::EndPlay(Reason);
