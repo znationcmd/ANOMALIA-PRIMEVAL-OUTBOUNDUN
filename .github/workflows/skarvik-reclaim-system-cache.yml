@@ -1,0 +1,38 @@
+name: Reclaim C space from regenerable Unreal caches
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/skarvik-reclaim-system-cache.yml]
+permissions: {}
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  reclaim:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 8
+    steps:
+      - name: Clear idle Unreal derived data caches
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          if(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue){throw 'Unreal or the game is open'}
+          if([IO.Path]::GetPathRoot($env:LOCALAPPDATA) -ine 'C:\'){throw 'Unexpected cache volume'}
+          $before=(Get-PSDrive C).Free
+          $paths=@('UnrealEngine\Common\DerivedDataCache')
+          if(!(Get-Process zenserver -ErrorAction SilentlyContinue)){$paths+='UnrealEngine\Common\Zen\Data'}
+          foreach($relative in $paths){
+            $path=Join-Path $env:LOCALAPPDATA $relative
+            if(!(Test-Path -LiteralPath $path -PathType Container)){continue}
+            $item=Get-Item -LiteralPath $path -Force
+            for($parent=$item;$parent;$parent=$parent.Parent){
+              if($parent.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Cache path contains a filesystem link'}
+            }
+            if(Get-ChildItem -LiteralPath $path -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1){throw 'Cache contains a filesystem link'}
+            Remove-Item -LiteralPath $path -Recurse -Force
+            Write-Host ('CLEARED_CACHE='+$relative)
+          }
+          $after=(Get-PSDrive C).Free
+          Write-Host ('C_FREE_GIB='+[math]::Round($after/1GB,2))
+          Write-Host ('C_RECLAIMED_GIB='+[math]::Round(($after-$before)/1GB,2))
