@@ -216,9 +216,41 @@ void AAnomaliaZPrigimaliaSurvivor::OnRep_Rest()
     OnRestChanged();
 }
 
+void AAnomaliaZPrigimaliaSurvivor::SetVehiclePassengerOnServer(bool bSeated)
+{
+    if (!HasAuthority() || bVehiclePassenger == bSeated) return;
+    bVehiclePassenger = bSeated;
+    auto* Movement = GetCharacterMovement();
+    if (bSeated)
+    {
+        Movement->StopMovementImmediately();
+        Movement->DisableMovement();
+    }
+    else
+    {
+        Movement->SetMovementMode(MOVE_Falling);
+    }
+    OnRep_VehiclePassenger();
+    ForceNetUpdate();
+}
+
+void AAnomaliaZPrigimaliaSurvivor::OnRep_VehiclePassenger()
+{
+    if (bVehiclePassenger)
+    {
+        bCollisionBeforePassenger = GetActorEnableCollision();
+        SetActorEnableCollision(false);
+    }
+    else
+    {
+        SetActorEnableCollision(bCollisionBeforePassenger);
+    }
+}
+
 void AAnomaliaZPrigimaliaSurvivor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AAnomaliaZPrigimaliaSurvivor, bVehiclePassenger);
     DOREPLIFETIME(AAnomaliaZPrigimaliaSurvivor, Hunger);
     DOREPLIFETIME(AAnomaliaZPrigimaliaSurvivor, Thirst);
     DOREPLIFETIME(AAnomaliaZPrigimaliaSurvivor, Health);
