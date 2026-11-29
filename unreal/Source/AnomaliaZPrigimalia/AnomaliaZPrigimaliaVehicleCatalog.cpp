@@ -39,7 +39,7 @@ TArray<FAnomaliaZPrigimaliaVehicleDefinition> UAnomaliaZPrigimaliaVehicleCatalog
         MakeVehicle(TEXT("nascar"), TEXT("Voiture de NASCAR"), D::Ground, 310, 1, 0),
         MakeVehicle(TEXT("rally_car"), TEXT("Voiture de rallye"), D::Ground, 200, 2, 10),
         MakeVehicle(TEXT("racing_truck"), TEXT("Camion de course"), D::Ground, 160, 1, 0),
-        MakeVehicle(TEXT("pickup"), TEXT("Pick-up"), D::Ground, 150, 5, 90),
+        MakeVehicle(TEXT("pickup"), TEXT("Pick-up"), D::Ground, 150, 8, 90),
         MakeVehicle(TEXT("bus"), TEXT("Autobus"), D::Ground, 90, 40, 70),
         MakeVehicle(TEXT("minibus"), TEXT("Minibus"), D::Ground, 120, 12, 50),
         MakeVehicle(TEXT("tow_truck"), TEXT("Dépanneuse"), D::Ground, 100, 3, 50),
