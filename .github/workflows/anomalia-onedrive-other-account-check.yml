@@ -28,7 +28,8 @@ jobs:
               $email=[string]$p.UserEmail
               if($email -match '^([^@]{2})[^@]*@(.+)$'){$email=$Matches[1]+'***@'+$Matches[2]}
               $folder=[string]$p.UserFolder
-              Write-Host ('ONEDRIVE_ACCOUNT key='+$key.PSChildName+' email='+$email+' folder='+$folder+' folderExists='+(!!($folder -and (Test-Path -LiteralPath $folder -PathType Container)))
+              $exists=$false; if($folder -and (Test-Path -LiteralPath $folder -PathType Container)){$exists=$true}
+              Write-Host ('ONEDRIVE_ACCOUNT key='+$key.PSChildName+' email='+$email+' folder='+$folder+' folderExists='+$exists)
             }
           }else{Write-Host 'ONEDRIVE_ACCOUNTS_KEY=NOT_FOUND'}
           foreach($n in @('OneDrive','OneDriveConsumer','OneDriveCommercial','OneDriveBusiness1')){$v=[Environment]::GetEnvironmentVariable($n);if($v){Write-Host ('ONEDRIVE_ENV '+$n+'='+$v)}}
