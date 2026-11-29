@@ -32,6 +32,7 @@ TArray<FAnomaliaZPrigimaliaVehicleDefinition> UAnomaliaZPrigimaliaVehicleCatalog
         MakeVehicle(TEXT("snowmobile"), TEXT("Motoneige"), D::Ground, 110, 2, 8),
         MakeVehicle(TEXT("dirt_bike"), TEXT("Moto cross"), D::Ground, 125, 2, 5),
         MakeVehicle(TEXT("motorcycle"), TEXT("Moto"), D::Ground, 190, 2, 6),
+        MakeVehicle(TEXT("scooter"), TEXT("Scooter"), D::Ground, 75, 2, 6),
         MakeVehicle(TEXT("kart"), TEXT("Karting"), D::Ground, 90, 1, 0),
         MakeVehicle(TEXT("formula_one"), TEXT("Formule 1"), D::Ground, 320, 1, 0),
         MakeVehicle(TEXT("nascar"), TEXT("Voiture de NASCAR"), D::Ground, 310, 1, 0),
