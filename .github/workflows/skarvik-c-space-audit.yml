@@ -1,0 +1,30 @@
+name: Check SKARVIK Windows build storage
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/skarvik-c-space-audit.yml]
+permissions: {}
+jobs:
+  inspect:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 5
+    steps:
+      - name: Measure known cache directories and volume reserve
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          Get-PSDrive C,D,E | ForEach-Object { Write-Host ($_.Name + ' free GiB: ' + [math]::Round($_.Free/1GB,2)) }
+          $items=[ordered]@{
+            UnrealDDC=(Join-Path $env:LOCALAPPDATA 'UnrealEngine\Common\DerivedDataCache')
+            ZenDDC=(Join-Path $env:LOCALAPPDATA 'UnrealEngine\Common\Zen\Data')
+            ShaderCache=(Join-Path $env:LOCALAPPDATA 'D3DSCache')
+            RunnerTemp=$env:RUNNER_TEMP
+          }
+          foreach($key in $items.Keys){
+            $p=$items[$key]
+            if($p -and (Test-Path -LiteralPath $p)){
+              $bytes=(Get-ChildItem -LiteralPath $p -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+              Write-Host ($key + ' GiB: ' + [math]::Round($bytes/1GB,2))
+            }
+          }
+          Get-CimInstance Win32_PageFileUsage | ForEach-Object { Write-Host ('Page file allocated MiB: ' + $_.AllocatedBaseSize) }
