@@ -1,0 +1,33 @@
+name: Find alternate local SKARVIK build storage
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/skarvik-alternate-local-volume.yml]
+permissions: {}
+jobs:
+  inventory:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 8
+    steps:
+      - name: Inventory local build storage and disk health
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2 OR DriveType=3' | ForEach-Object {
+            Write-Host ('VOLUME '+$_.DeviceID+' '+$_.FileSystem+' FREE_GIB='+[math]::Round($_.FreeSpace/1GB,2))
+          }
+          Get-Partition -DriveLetter C,D,E -ErrorAction Continue | Select-Object DriveLetter,DiskNumber | Format-Table
+          Get-Disk | Select-Object Number,BusType,HealthStatus,OperationalStatus | Format-Table
+          $src='D:\ANOMALIAZ\01_Projet_Principal\unreal'
+          foreach($dir in @('Binaries','Intermediate','Saved','DerivedDataCache')){
+            $path=Join-Path $src $dir
+            if(Test-Path -LiteralPath $path){
+              $size=(Get-ChildItem -LiteralPath $path -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+              Write-Host ($dir+' GIB='+[math]::Round($size/1GB,2))
+            }
+          }
+          $installed='D:\ANOMALIAZ\Jeu\Versions\SKARVIK-43226147989\Windows'
+          if(Test-Path -LiteralPath $installed){
+            $size=(Get-ChildItem -LiteralPath $installed -Recurse -File | Measure-Object Length -Sum).Sum
+            Write-Host ('INSTALLED_SKARVIK_GIB='+[math]::Round($size/1GB,2))
+          }
