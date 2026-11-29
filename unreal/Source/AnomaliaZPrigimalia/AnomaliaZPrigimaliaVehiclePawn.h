@@ -127,6 +127,10 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="ANOMALIA|Vehicle|Crew")
     FVector PassengerSeatOffset = FVector(-70.f, 0.f, 65.f);
+
+    /** Passenger offsets relative to the vehicle root, starting at seat zero. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="ANOMALIA|Vehicle|Crew")
+    TArray<FVector> PassengerSeatOffsets;
     AAnomaliaZPrigimaliaSurvivor* GetStoredDriverSurvivor() const;
     void InputPause();
 
@@ -182,9 +186,10 @@ protected:
     void ServerExitVehicle();
 
 private:
-    bool CanBoardPassenger() const;
+    int32 FindAvailablePassengerSeat() const;
+    FVector GetPassengerSeatOffset(int32 Seat) const;
     void ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor);
-    TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor> Passenger;
+    TMap<int32, TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor>> Passengers;
     TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor> ParkedSurvivor;
     float ForwardAxis = 0.f;
     float SteeringAxis = 0.f;
