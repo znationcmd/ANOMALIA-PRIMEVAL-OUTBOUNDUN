@@ -279,7 +279,7 @@ namespace
 int32 AAnomaliaZPrigimaliaVehiclePawn::FindAvailablePassengerSeat() const
 {
     static const TSet<FName> TwoRiderTypes = {TEXT("motorcycle"), TEXT("quad"), TEXT("scooter"),
-        TEXT("snowmobile"), TEXT("jetski")};
+        TEXT("snowmobile"), TEXT("jetski"), TEXT("dirt_bike")};
     const auto Definition = GetVehicleDefinition();
     const bool bAir = Definition.Domain == EAnomaliaZPrigimaliaVehicleDomain::Air;
     const bool bWater = Definition.Domain == EAnomaliaZPrigimaliaVehicleDomain::Water;
@@ -342,7 +342,7 @@ bool AAnomaliaZPrigimaliaVehiclePawn::IsPassenger(const AAnomaliaZPrigimaliaSurv
     return false;
 }
 
-void AAnomaliaZPrigimaliaVehiclePawn::ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor)
+void AAnomaliaZPrigimaliaVehiclePawn::ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor, const FVector* ExitLocation)
 {
     for (auto Seat = Passengers.CreateIterator(); Seat; ++Seat)
     {
@@ -351,9 +351,9 @@ void AAnomaliaZPrigimaliaVehiclePawn::ReleasePassenger(AAnomaliaZPrigimaliaSurvi
         break;
     }
     Survivor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-    Survivor->SetActorEnableCollision(true);
-    Survivor->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
-    Survivor->ForceNetUpdate();
+    if (ExitLocation)
+        Survivor->SetActorLocation(*ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
+    Survivor->SetVehiclePassengerOnServer(false);
 }
 
 bool AAnomaliaZPrigimaliaVehiclePawn::ExitPassenger(AAnomaliaZPrigimaliaSurvivor* Survivor)
@@ -362,8 +362,7 @@ bool AAnomaliaZPrigimaliaVehiclePawn::ExitPassenger(AAnomaliaZPrigimaliaSurvivor
         GetVelocity().SizeSquared() > FMath::Square(50.f)) return false;
     FVector ExitLocation;
     if (!FindSafeDriverExit(Survivor, ExitLocation)) return false;
-    ReleasePassenger(Survivor);
-    Survivor->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
+    ReleasePassenger(Survivor, &ExitLocation);
     return true;
 }
 
@@ -379,12 +378,8 @@ bool AAnomaliaZPrigimaliaVehiclePawn::EnterVehicle(AController* DriverController
             !Survivor->AttachToComponent(Collision, FAttachmentTransformRules::SnapToTargetNotIncludingScale))
             return false;
         Passengers.Add(Seat, TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor>(Survivor));
-        auto* PassengerMovement = Survivor->GetCharacterMovement();
-        PassengerMovement->StopMovementImmediately();
-        PassengerMovement->DisableMovement();
-        Survivor->SetActorEnableCollision(false);
         Survivor->SetActorRelativeLocation(GetPassengerSeatOffset(Seat));
-        Survivor->ForceNetUpdate();
+        Survivor->SetVehiclePassengerOnServer(true);
         return true;
     }
     ClearControls();
