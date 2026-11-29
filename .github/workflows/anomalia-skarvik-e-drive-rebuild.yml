@@ -39,7 +39,7 @@ jobs:
           Write-Host ('BUILD_PREFLIGHT_C_FREE_GIB='+[math]::Round($c.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
-          if($c.Free -lt 8GB -or $e.Free -lt 60GB){throw 'Not enough safe C/E build reserve; no files copied'}
+          if($e.Free -lt 60GB){throw 'Not enough E drive space for project copy and packaging'}
           $root=Join-Path 'E:\ANOMALIAZ\Builds' ('SKARVIK-SM5-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)
           if((Test-Path (Join-Path $root 'runtime-report.json')) -or @(Get-ChildItem -LiteralPath (Join-Path $root 'package') -ErrorAction SilentlyContinue).Count){throw 'Existing game package or runtime report found; refusing reuse'}
           $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
@@ -63,6 +63,9 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'An Unreal/game process appeared before build'}
+          $systemFree=(Get-PSDrive C).Free
+          Write-Host ('BUILD_C_FREE_GIB='+[math]::Round($systemFree/1GB,2))
+          if($systemFree -lt 8GB){throw 'C drive build reserve below 8 GiB; the verified E source copy is available for reuse'}
           $env:TEMP=$env:ANOMALIA_BUILD_TMP;$env:TMP=$env:ANOMALIA_BUILD_TMP;[Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', $env:ANOMALIA_BUILD_DDC)
           $uat=Join-Path $env:UE_ROOT 'Engine\Build\BatchFiles\RunUAT.bat'
           if(!(Test-Path $uat)){throw 'RunUAT missing'}
