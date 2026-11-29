@@ -188,7 +188,7 @@ protected:
 private:
     int32 FindAvailablePassengerSeat() const;
     FVector GetPassengerSeatOffset(int32 Seat) const;
-    void ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor);
+    void ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor, const FVector* ExitLocation = nullptr);
     TMap<int32, TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor>> Passengers;
     TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor> ParkedSurvivor;
     float ForwardAxis = 0.f;
