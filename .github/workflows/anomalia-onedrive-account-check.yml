@@ -1,0 +1,39 @@
+name: ANOMALIA - inspect OneDrive account identity and quota configuration
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-onedrive-account-check.yml]
+permissions: {}
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  account-check:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+          persist-credentials: false
+      - name: Read non-secret OneDrive account and storage values
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          foreach($key in @('HKCU:\Software\Microsoft\OneDrive\Accounts\Personal','HKCU:\Software\Microsoft\OneDrive\Accounts\Business1')){
+            $p=Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+            if(!$p){Write-Host ('ACCOUNT '+$key+' configured=false');continue}
+            Write-Host ('ACCOUNT '+$key+' configured=true')
+            foreach($n in @('UserFolder','UserEmail','DisplayName','DisplayNameHint','UserName','StorageQuota','QuotaTotal','QuotaUsed','QuotaRemaining','TenantId','UserCID')){
+              $v=$p.$n
+              if($null -ne $v -and $n -notin @('UserCID','TenantId')){
+                if($n -eq 'UserEmail' -and $v -match '^([^@]{2})[^@]*@(.+)$'){$v=$Matches[1]+'***@'+$Matches[2]}
+                if($n -in @('StorageQuota','QuotaTotal','QuotaUsed','QuotaRemaining') -and "$v" -match '^\d+$'){$v=[math]::Round(([double]$v/1GB),2)+'GiB'}
+                Write-Host ('ACCOUNT_FIELD '+$n+'='+$v)
+              }
+            }
+          }
+          foreach($n in @('OneDriveConsumer','OneDrive','OneDriveCommercial')){$v=[Environment]::GetEnvironmentVariable($n);if($v){Write-Host ('ENV '+$n+'='+$v)}}
+          Write-Host ('CLIENT_PROCESS_COUNT='+@(Get-Process OneDrive -ErrorAction SilentlyContinue).Count)
+          Write-Host 'ONEDRIVE_ACCOUNT_CHECK_COMPLETE'
