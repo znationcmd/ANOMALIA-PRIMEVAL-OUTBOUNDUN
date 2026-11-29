@@ -273,7 +273,8 @@ int32 AAnomaliaZPrigimaliaVehiclePawn::FindAvailablePassengerSeat() const
     const auto Definition = GetVehicleDefinition();
     const bool bAir = Definition.Domain == EAnomaliaZPrigimaliaVehicleDomain::Air;
     const bool bWater = Definition.Domain == EAnomaliaZPrigimaliaVehicleDomain::Water;
-    if ((!bAir && !bWater && !TwoRiderTypes.Contains(VehicleId)) ||
+    const bool bCrewTruck = VehicleId == FName(TEXT("m3s")) || VehicleId == FName(TEXT("transport_truck"));
+    if ((!bAir && !bWater && !bCrewTruck && !TwoRiderTypes.Contains(VehicleId)) ||
         GetVelocity().SizeSquared() > FMath::Square(50.f)) return INDEX_NONE;
 
     const int32 SeatCount = Definition.Seats - 1;
@@ -288,6 +289,15 @@ int32 AAnomaliaZPrigimaliaVehiclePawn::FindAvailablePassengerSeat() const
 FVector AAnomaliaZPrigimaliaVehiclePawn::GetPassengerSeatOffset(int32 Seat) const
 {
     if (PassengerSeatOffsets.IsValidIndex(Seat)) return PassengerSeatOffsets[Seat];
+    const bool bCoveredTruck = VehicleId == FName(TEXT("transport_truck"));
+    if (bCoveredTruck || VehicleId == FName(TEXT("m3s")))
+    {
+        // The driver is on the left. The first two passenger slots are in the cab.
+        if (Seat < 2) return FVector(135.f, 65.f * Seat, 115.f);
+        // Three rows of three passengers in the covered cargo bed.
+        const int32 RearSeat = Seat - 2;
+        return FVector(-95.f - 85.f * (RearSeat / 3), 65.f * (RearSeat % 3 - 1), 125.f);
+    }
     if (GetVehicleDefinition().Seats <= 2) return PassengerSeatOffset;
 
     const int32 Columns = VehicleId == FName(TEXT("airliner")) ? 6 : 2;
