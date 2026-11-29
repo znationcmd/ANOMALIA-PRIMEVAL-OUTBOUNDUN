@@ -1,0 +1,124 @@
+name: ANOMALIA - cook and test true SKARVIK DX11 build on E
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-skarvik-e-drive-rebuild.yml]
+permissions: {}
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  rebuild-and-smoke:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+          persist-credentials: false
+      - name: Clone source project to E without caches or saved state
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected Windows PC runner'}
+          if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'Existing Unreal/game session preserved'}
+          $source='D:\ANOMALIAZ\01_Projet_Principal\unreal'
+          $project=Join-Path $source 'AnomaliaPrimeval.uproject'
+          $mapFile=Join-Path $source 'Content\Maps\PRIGIMALIA_SKARVIK_FINAL_v1.umap'
+          $material=Join-Path $source 'Content\Building\Material\M_Bldg_Block.uasset'
+          if(!(Test-Path $project) -or !(Test-Path $mapFile) -or !(Test-Path $material)){throw 'True SKARVIK source project, final map, or failing material is missing'}
+          $c=Get-PSDrive C;$d=Get-PSDrive D;$e=Get-PSDrive E
+          Write-Host ('BUILD_PREFLIGHT_C_FREE_GIB='+[math]::Round($c.Free/1GB,2))
+          Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
+          Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
+          if($c.Free -lt 8GB -or $e.Free -lt 60GB){throw 'Not enough safe C/E build reserve; no files copied'}
+          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129'
+          if(Test-Path $root){throw 'Refusing to overwrite an existing E-drive build workspace'}
+          $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
+          New-Item -ItemType Directory -Force -Path $clone,$out,$tmp,$ddc|Out-Null
+          $rcargs=@($source,$clone,'/E','/XJ','/R:1','/W:1','/MT:12','/COPY:DAT','/DCOPY:DAT','/NFL','/NDL','/NP','/XD',(Join-Path $source 'Saved'),(Join-Path $source 'Intermediate'),(Join-Path $source 'DerivedDataCache'),(Join-Path $source '.git'),(Join-Path $source '.vs'),'/XF','*.tmp','*.log')
+          & robocopy.exe @rcargs
+          $rc=$LASTEXITCODE
+          Write-Host ('PROJECT_ROBOCOPY_EXIT='+$rc)
+          if($rc -ge 8){throw 'Project clone failed; source project untouched'}
+          if(!(Test-Path (Join-Path $clone 'AnomaliaPrimeval.uproject')) -or !(Test-Path (Join-Path $clone 'Content\Maps\PRIGIMALIA_SKARVIK_FINAL_v1.umap'))){throw 'Project clone verification failed'}
+          $cfg=Get-Content (Join-Path $clone 'Config\DefaultEngine.ini') -Raw
+          if(!$cfg.Contains('+D3D11TargetedShaderFormats=PCD3D_SM5')){throw 'DX11/SM5 is not enabled in copied project config'}
+          "ANOMALIA_BUILD_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ANOMALIA_BUILD_PROJECT=$($clone)\AnomaliaPrimeval.uproject" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ANOMALIA_BUILD_PACKAGE=$out" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ANOMALIA_BUILD_TMP=$tmp" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ANOMALIA_BUILD_DDC=$ddc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Compile, cook the real final map, package, and launch DX11 SM5
+        timeout-minutes: 300
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'An Unreal/game process appeared before build'}
+          $env:TEMP=$env:ANOMALIA_BUILD_TMP;$env:TMP=$env:ANOMALIA_BUILD_TMP;$env:UE-LocalDataCachePath=$env:ANOMALIA_BUILD_DDC
+          $uat=Join-Path $env:UE_ROOT 'Engine\Build\BatchFiles\RunUAT.bat'
+          if(!(Test-Path $uat)){throw 'RunUAT missing'}
+          $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
+          $out=Join-Path $env:ANOMALIA_BUILD_PACKAGE ('SKARVIK-'+$stamp)
+          New-Item -ItemType Directory -Force -Path $out|Out-Null
+          $map='/Game/Maps/PRIGIMALIA_SKARVIK_FINAL_v1'
+          $log=Join-Path $env:ANOMALIA_BUILD_ROOT 'buildcookrun.log'
+          & $uat BuildCookRun "-project=$env:ANOMALIA_BUILD_PROJECT" -noP4 -platform=Win64 -clientconfig=Development -build -cook "-map=$map" -stage -pak -archive "-archivedirectory=$out" -prereqs -utf8output 2>&1 | Tee-Object -FilePath $log
+          $buildExit=$LASTEXITCODE
+          Write-Host ('SKARVIK_BUILDCOOKRUN_EXIT='+$buildExit)
+          if($buildExit -ne 0){throw "BuildCookRun failed with exit $buildExit; original installation preserved"}
+          $exe=Get-ChildItem -LiteralPath $out -Filter 'AnomaliaPrimeval.exe' -File -Recurse|Select-Object -First 1
+          if(!$exe){throw 'Packaged game executable missing'}
+          $containers=@(Get-ChildItem -LiteralPath $exe.DirectoryName -File -Recurse|Where-Object{$_.Extension -in '.pak','.utoc','.ucas'})
+          if(!$containers.Count){throw 'No cooked PAK/IoStore content beside packaged executable'}
+          Write-Host ('SKARVIK_PACKAGE_EXE='+$exe.FullName)
+          Write-Host ('SKARVIK_CONTENT_CONTAINERS='+$containers.Count)
+          [int64]$pkgBytes=(Get-ChildItem -LiteralPath $exe.DirectoryName -File -Recurse|Measure-Object -Property Length -Sum).Sum
+          Write-Host ('SKARVIK_PACKAGE_GIB='+[math]::Round($pkgBytes/1GB,2))
+          if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'Unexpected game/editor process before smoke test'}
+          $stdout=Join-Path $env:ANOMALIA_BUILD_ROOT 'runtime.stdout.log';$stderr=Join-Path $env:ANOMALIA_BUILD_ROOT 'runtime.stderr.log'
+          $args=@($map,'-d3d11','-sm5','-windowed','-ResX=1280','-ResY=720','-log','-stdout','-FullStdOutLogOutput')
+          $proc=$null;$alive=$false
+          try{
+            $proc=Start-Process -FilePath $exe.FullName -ArgumentList $args -WorkingDirectory $exe.DirectoryName -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+            for($i=0;$i -lt 60;$i++){Start-Sleep -Seconds 1;$proc.Refresh();if($proc.HasExited){break}}
+            $proc.Refresh();$alive=!$proc.HasExited
+            $logs=@()
+            foreach($f in @($stdout,$stderr)){if(Test-Path $f){$logs+=@(Get-Content -LiteralPath $f -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}}
+            $saved=Join-Path $exe.DirectoryName 'AnomaliaPrimeval\Saved\Logs'
+            if(Test-Path $saved){$last=Get-ChildItem $saved -Filter '*.log' -File|Sort-Object LastWriteTime -Descending|Select-Object -First 1;if($last){$logs+=@(Get-Content -LiteralPath $last.FullName -Tail 6000 -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}}
+            $logs|Where-Object{$_ -match '(?i)PRIGIMALIA_SKARVIK_FINAL_v1|LogRHI:|LogMaterial: Error|Failed to compile Material|uncooked shader map|Fatal error|LogWorldPartition: Display'}|Select-Object -Last 80|ForEach-Object{Write-Host ('SKARVIK_RUNTIME '+$_.ToString())}
+            $mapObserved=[bool]($logs|Where-Object{$_ -match '(?i)(LoadMap|Browse|Bringing World).*(PRIGIMALIA_SKARVIK_FINAL_v1)'}|Select-Object -First 1)
+            $materialErrors=@($logs|Where-Object{$_ -match 'LogMaterial: Error|Failed to compile Material|uncooked shader map'}).Count
+          }finally{
+            if($proc){$proc.Refresh();if(!$proc.HasExited){$null=$proc.CloseMainWindow();if(!$proc.WaitForExit(8000)){Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue}}}
+          }
+          $report=[ordered]@{renderer='D3D11';shaderModel='SM5';processStayedOpen60Seconds=$alive;mapLoadObserved=$mapObserved;materialShaderErrors=$materialErrors;packageExe=$exe.FullName;packageGiB=[math]::Round($pkgBytes/1GB,2);originalInstallationChanged=$false}
+          $reportPath=Join-Path $env:ANOMALIA_BUILD_ROOT 'runtime-report.json'
+          $report|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $reportPath -Encoding utf8
+          Write-Host ('SKARVIK_REAL_MAP_SM5_TEST='+($report|ConvertTo-Json -Depth 5 -Compress))
+          if(!$alive -or !$mapObserved){throw 'Packaged final-map game did not pass the real-map smoke test; original installation preserved'}
+          if($materialErrors -gt 0){throw 'Packaged DX11/SM5 runtime still emits material shader errors; original installation preserved'}
+          $desktop=[Environment]::GetFolderPath('Desktop')
+          $link=Join-Path $desktop 'ANOMALIA''Z PRIGIMALIA - VRAI JEU SKARVIK.lnk'
+          if(!(Test-Path $link)){throw 'Existing real-game shortcut missing; package remains at E for review'}
+          $backup=$link+'.before-SKARVIK-SM5-E-'+$env:GITHUB_RUN_ID+'.bak'
+          Copy-Item -LiteralPath $link -Destination $backup
+          $shell=New-Object -ComObject WScript.Shell
+          $shortcut=$shell.CreateShortcut($link)
+          $shortcut.TargetPath=$exe.FullName
+          $shortcut.WorkingDirectory=$exe.DirectoryName
+          $shortcut.Arguments="$map -d3d11 -sm5 -windowed"
+          $shortcut.IconLocation=$exe.FullName
+          $shortcut.Save()
+          Write-Host ('SKARVIK_SHORTCUT_UPDATED_TO_VERIFIED_E_BUILD='+$exe.FullName)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anomalia-skarvik-e-drive-rebuild-report
+          path: |
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\buildcookrun.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\runtime-report.json
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\runtime.stdout.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\runtime.stderr.log
+          if-no-files-found: warn
