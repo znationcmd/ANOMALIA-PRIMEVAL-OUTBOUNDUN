@@ -6,7 +6,7 @@ on:
 permissions: {}
 concurrency:
   group: anomalia-ue5-native-host
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   rebuild-and-smoke:
     runs-on: [self-hosted, Windows, X64, anomalia-ue5]
@@ -17,6 +17,7 @@ jobs:
           clean: false
           persist-credentials: false
       - name: Clone source project to E without caches or saved state
+        timeout-minutes: 60
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference='Stop'
@@ -32,11 +33,11 @@ jobs:
           Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
           if($c.Free -lt 8GB -or $e.Free -lt 60GB){throw 'Not enough safe C/E build reserve; no files copied'}
-          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129'
+          $root=Join-Path 'E:\ANOMALIAZ\Builds' ('SKARVIK-SM5-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)
           if(Test-Path $root){throw 'Refusing to overwrite an existing E-drive build workspace'}
           $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
           New-Item -ItemType Directory -Force -Path $clone,$out,$tmp,$ddc|Out-Null
-          $rcargs=@($source,$clone,'/E','/XJ','/R:1','/W:1','/MT:12','/COPY:DAT','/DCOPY:DAT','/NFL','/NDL','/NP','/XD',(Join-Path $source 'Saved'),(Join-Path $source 'Intermediate'),(Join-Path $source 'DerivedDataCache'),(Join-Path $source '.git'),(Join-Path $source '.vs'),'/XF','*.tmp','*.log')
+          $rcargs=@($source,$clone,'/E','/XJ','/R:1','/W:1','/MT:12','/COPY:DAT','/DCOPY:DAT','/NFL','/NP','/TEE',('/LOG:'+(Join-Path $root 'robocopy.log')),'/XD',(Join-Path $source 'Saved'),(Join-Path $source 'Intermediate'),(Join-Path $source 'DerivedDataCache'),(Join-Path $source '.git'),(Join-Path $source '.vs'),'/XF','*.tmp','*.log')
           & robocopy.exe @rcargs
           $rc=$LASTEXITCODE
           Write-Host ('PROJECT_ROBOCOPY_EXIT='+$rc)
@@ -55,7 +56,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'An Unreal/game process appeared before build'}
-          $env:TEMP=$env:ANOMALIA_BUILD_TMP;$env:TMP=$env:ANOMALIA_BUILD_TMP;$env:UE-LocalDataCachePath=$env:ANOMALIA_BUILD_DDC
+          $env:TEMP=$env:ANOMALIA_BUILD_TMP;$env:TMP=$env:ANOMALIA_BUILD_TMP;[Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', $env:ANOMALIA_BUILD_DDC)
           $uat=Join-Path $env:UE_ROOT 'Engine\Build\BatchFiles\RunUAT.bat'
           if(!(Test-Path $uat)){throw 'RunUAT missing'}
           $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -117,8 +118,9 @@ jobs:
         with:
           name: anomalia-skarvik-e-drive-rebuild-report
           path: |
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\buildcookrun.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\runtime-report.json
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\runtime.stdout.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-20261129\runtime.stderr.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\buildcookrun.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime-report.json
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stdout.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stderr.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log
           if-no-files-found: warn
