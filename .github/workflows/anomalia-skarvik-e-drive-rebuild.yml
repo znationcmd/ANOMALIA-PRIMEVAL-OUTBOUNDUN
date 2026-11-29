@@ -40,7 +40,7 @@ jobs:
           Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
           if($e.Free -lt 60GB){throw 'Not enough E drive space for project copy and packaging'}
-          $root=Join-Path 'E:\ANOMALIAZ\Builds' ('SKARVIK-SM5-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)
+          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1'
           if((Test-Path (Join-Path $root 'runtime-report.json')) -or @(Get-ChildItem -LiteralPath (Join-Path $root 'package') -ErrorAction SilentlyContinue).Count){throw 'Existing game package or runtime report found; refusing reuse'}
           $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
           New-Item -ItemType Directory -Force -Path $clone,$out,$tmp,$ddc|Out-Null
@@ -65,6 +65,29 @@ jobs:
           if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'An Unreal/game process appeared before build'}
           $systemFree=(Get-PSDrive C).Free
           Write-Host ('BUILD_C_FREE_GIB='+[math]::Round($systemFree/1GB,2))
+          if($systemFree -lt 8GB){
+            $archive=Join-Path $env:ANOMALIA_BUILD_ROOT ('cache-recovery-'+$env:GITHUB_RUN_ID)
+            New-Item -ItemType Directory -Path $archive -ErrorAction Stop | Out-Null
+            $caches=[ordered]@{
+              UnrealDDC=(Join-Path $env:LOCALAPPDATA 'UnrealEngine\Common\DerivedDataCache')
+              UnrealBuildLogs=(Join-Path $env:LOCALAPPDATA 'UnrealEngine\AutomationTool\Logs')
+            }
+            if(!(Get-Process zenserver -ErrorAction SilentlyContinue)){
+              $caches['ZenDDC']=Join-Path $env:LOCALAPPDATA 'UnrealEngine\Common\Zen\Data'
+            }
+            foreach($name in $caches.Keys){
+              if((Get-PSDrive C).Free -ge 8GB){break}
+              $cache=$caches[$name]
+              if(!(Test-Path -LiteralPath $cache)){continue}
+              $item=Get-Item -LiteralPath $cache -Force
+              if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){continue}
+              & robocopy.exe $cache (Join-Path $archive $name) /E /MOV /XJ /R:0 /W:0 /NFL /NDL /NP
+              if($LASTEXITCODE -ge 8){throw "Could not relocate $name completely"}
+            }
+            $global:LASTEXITCODE=0
+            $systemFree=(Get-PSDrive C).Free
+            Write-Host ('BUILD_C_FREE_AFTER_CACHE_MOVE_GIB='+[math]::Round($systemFree/1GB,2))
+          }
           if($systemFree -lt 8GB){throw 'C drive build reserve below 8 GiB; the verified E source copy is available for reuse'}
           $env:TEMP=$env:ANOMALIA_BUILD_TMP;$env:TMP=$env:ANOMALIA_BUILD_TMP;[Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', $env:ANOMALIA_BUILD_DDC)
           $uat=Join-Path $env:UE_ROOT 'Engine\Build\BatchFiles\RunUAT.bat'
@@ -127,7 +150,7 @@ jobs:
         if: always()
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
-          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log'
+          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\robocopy.log'
           if(Test-Path -LiteralPath $log){
             Get-Content -LiteralPath $log -Tail 60
           } else {
@@ -138,9 +161,9 @@ jobs:
         with:
           name: anomalia-skarvik-e-drive-rebuild-report
           path: |
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\buildcookrun.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime-report.json
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stdout.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stderr.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\buildcookrun.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\runtime-report.json
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\runtime.stdout.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\runtime.stderr.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\robocopy.log
           if-no-files-found: warn
