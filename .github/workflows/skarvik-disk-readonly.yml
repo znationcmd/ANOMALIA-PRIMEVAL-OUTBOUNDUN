@@ -1,0 +1,22 @@
+name: Check disks after SKARVIK copy error
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/skarvik-disk-readonly.yml]
+permissions: {}
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  disk-check:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 20
+    steps:
+      - name: Read volume flags and inspect E without repairs
+        shell: cmd
+        run: |
+          if /I not "%RUNNER_NAME%"=="ANOMALIA-PC" exit /b 1
+          fsutil dirty query D:
+          fsutil dirty query E:
+          chkdsk E:
+          exit /b %ERRORLEVEL%
