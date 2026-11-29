@@ -121,6 +121,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category="ANOMALIA|Vehicle")
     bool HasDriver() const;
+    bool HasAvailableCrewSeat() const;
+    bool IsPassenger(const AAnomaliaZPrigimaliaSurvivor* Survivor) const;
+    bool ExitPassenger(AAnomaliaZPrigimaliaSurvivor* Survivor);
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="ANOMALIA|Vehicle|Crew")
+    FVector PassengerSeatOffset = FVector(-70.f, 0.f, 65.f);
     AAnomaliaZPrigimaliaSurvivor* GetStoredDriverSurvivor() const;
     void InputPause();
 
@@ -176,6 +182,9 @@ protected:
     void ServerExitVehicle();
 
 private:
+    bool CanBoardPassenger() const;
+    void ReleasePassenger(AAnomaliaZPrigimaliaSurvivor* Survivor);
+    TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor> Passenger;
     TWeakObjectPtr<AAnomaliaZPrigimaliaSurvivor> ParkedSurvivor;
     float ForwardAxis = 0.f;
     float SteeringAxis = 0.f;
