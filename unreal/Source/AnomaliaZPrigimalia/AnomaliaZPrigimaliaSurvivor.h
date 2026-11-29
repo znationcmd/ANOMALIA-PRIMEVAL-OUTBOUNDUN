@@ -22,6 +22,8 @@ class ANOMALIAZPRIGIMALIA_API AAnomaliaZPrigimaliaSurvivor : public ACharacter
 {
     GENERATED_BODY()
 public:
+    void SetVehiclePassengerOnServer(bool bSeated);
+
     AAnomaliaZPrigimaliaSurvivor();
     void CloseInventory();
     bool RequestVehicleService(AAnomaliaZPrigimaliaChaosRoadVehicle* Vehicle,EAnomaliaZPrigimaliaVehicleServiceAction Action,int32 StackId=0,int32 ExpectedCount=0);
@@ -113,6 +115,14 @@ protected:
     void OnRep_Rest();
 
 private:
+    UPROPERTY(ReplicatedUsing=OnRep_VehiclePassenger)
+    bool bVehiclePassenger = false;
+
+    UFUNCTION()
+    void OnRep_VehiclePassenger();
+
+    bool bCollisionBeforePassenger = true;
+
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Turn(float Value);
