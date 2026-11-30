@@ -93,7 +93,7 @@ bool UAnomaliaZPrigimaliaInventoryComponent::GetItemRules(FName ItemId, float& O
         {TEXT("wood"), .65f}, {TEXT("stone"), 1.5f}, {TEXT("berry"), .08f},
         {TEXT("rifle_ammo"), .035f}, {TEXT("ammo"), .025f}, {TEXT("pistol"), 1.2f},
         {TEXT("rifle"), 4.5f}, {TEXT("fishing_rod"), 1.2f}, {TEXT("medicine"), .2f},
-        {TEXT("scrap"), .55f}, {TEXT("cloth"), .3f}, {TEXT("saddle"), 5.f},
+        {TEXT("scrap"), .55f}, {TEXT("cloth"), .3f}, {TEXT("saddle"), 5.f}, {TEXT("arco"), 2.5f},
         {TEXT("kibble_herbivore"), .35f}, {TEXT("kibble_carnivore"), .35f}, {TEXT("tranq_dart"), .1f},
         {TEXT("medkit"), .6f}, {TEXT("raw_meat"), .6f}, {TEXT("raw_fish"), .48f},
         {TEXT("cooked_meat"), .55f}, {TEXT("cooked_fish"), .43f}, {TEXT("hide"), .6f},
@@ -116,7 +116,7 @@ bool UAnomaliaZPrigimaliaInventoryComponent::GetItemRules(FName ItemId, float& O
     OutWeightKg = *Weight;
     OutSize = FIntPoint(1, 1);
     OutMaxStack = 20;
-    if (ItemId == TEXT("rifle") || ItemId == TEXT("pistol") || ItemId == TEXT("saddle") ||
+    if (ItemId == TEXT("rifle") || ItemId == TEXT("pistol") || ItemId == TEXT("saddle") || ItemId == TEXT("arco") ||
         ItemId == TEXT("fishing_rod") || ItemId == TEXT("headlamp") || ItemId == TEXT("medkit") ||
         ItemId == TEXT("jacket") || ItemId == TEXT("coat") || ItemId == TEXT("shirt") || ItemId == TEXT("pants") ||
         ItemId == TEXT("jeans") || ItemId == TEXT("boots") || ItemId == TEXT("helmet") ||
@@ -125,6 +125,7 @@ bool UAnomaliaZPrigimaliaInventoryComponent::GetItemRules(FName ItemId, float& O
     if (ItemId == TEXT("vest_rear_pouch")) { OutMaxStack = 1; OutSize = {3, 2}; }
     if (ItemId == TEXT("wood")) OutSize = FIntPoint(1, 3);
     else if (ItemId == TEXT("rifle") || ItemId == TEXT("fishing_rod")) OutSize = FIntPoint(2, 5);
+    else if (ItemId == TEXT("arco")) OutSize = FIntPoint(3, 4);
     else if (ItemId == TEXT("saddle")) OutSize = FIntPoint(3, 3);
     else if (ItemId == TEXT("rifle") || ItemId == TEXT("pistol")) OutSize = FIntPoint(2, 2);
     else if (ItemId == TEXT("jacket") || ItemId == TEXT("coat") || ItemId == TEXT("shirt") || ItemId == TEXT("pants") ||
@@ -682,6 +683,7 @@ bool UAnomaliaZPrigimaliaInventoryComponent::LoadInventoryObject(const TSharedPt
             {
                 if(S.ItemId==TEXT("wood")) Size={1,3};
                 else if(S.ItemId==TEXT("rifle") || S.ItemId==TEXT("fishing_rod")) Size={2,5};
+                else if(S.ItemId==TEXT("arco")) Size={3,4};
                 else if(S.ItemId==TEXT("saddle")) Size={3,3};
                 else if(S.ItemId==TEXT("pistol") || S.ItemId==TEXT("jacket") || S.ItemId==TEXT("coat") ||
                     S.ItemId==TEXT("shirt") || S.ItemId==TEXT("pants") || S.ItemId==TEXT("jeans") || S.ItemId==TEXT("boots") ||
@@ -812,7 +814,7 @@ FString UAnomaliaZPrigimaliaInventoryComponent::GetItemDisplayName(FName ItemId)
     const auto* Loot=GetWorld()?GetWorld()->GetSubsystem<UAnomaliaZPrigimaliaLootSubsystem>():nullptr;
     const auto* Item=Loot?Loot->FindItem(ItemId):nullptr;
     if(Item)return Item->DisplayName;
-    static const TMap<FName,FString> Labels={{TEXT("tactical_belt"),TEXT("Ceinture tactique")},{TEXT("medical_pouch"),TEXT("Sacoche médicale")},{TEXT("vest_rear_pouch"),TEXT("Sacoche arrière")},{TEXT("handcuffs"),TEXT("Menottes")},{TEXT("pistol_holster"),TEXT("Holster")},{TEXT("knife_sheath"),TEXT("Fourreau")},{TEXT("handheld_radio"),TEXT("Radio")},{TEXT("frag_grenade"),TEXT("Grenade")},{TEXT("smoke_grenade"),TEXT("Fumigène")},{TEXT("cloth"),TEXT("Tissu")},{TEXT("fiber"),TEXT("Fibres")},{TEXT("wood"),TEXT("Bois")},{TEXT("stone"),TEXT("Pierre")},{TEXT("bandage"),TEXT("Pansement")},{TEXT("saddle"),TEXT("Selle")}};
+    static const TMap<FName,FString> Labels={{TEXT("tactical_belt"),TEXT("Ceinture tactique")},{TEXT("medical_pouch"),TEXT("Sacoche médicale")},{TEXT("vest_rear_pouch"),TEXT("Sacoche arrière")},{TEXT("handcuffs"),TEXT("Menottes")},{TEXT("pistol_holster"),TEXT("Holster")},{TEXT("knife_sheath"),TEXT("Fourreau")},{TEXT("handheld_radio"),TEXT("Radio")},{TEXT("frag_grenade"),TEXT("Grenade")},{TEXT("smoke_grenade"),TEXT("Fumigène")},{TEXT("cloth"),TEXT("Tissu")},{TEXT("fiber"),TEXT("Fibres")},{TEXT("wood"),TEXT("Bois")},{TEXT("stone"),TEXT("Pierre")},{TEXT("bandage"),TEXT("Pansement")},{TEXT("saddle"),TEXT("Selle")},{TEXT("arco"),TEXT("Arco")}};
     const auto* Label=Labels.Find(ItemId);return Label?*Label:ItemId.ToString();
 }
 
@@ -1160,6 +1162,7 @@ const TArray<FAnomaliaZPrigimaliaHandcraftRecipe>& UAnomaliaZPrigimaliaInventory
         {TEXT("cloth_bandage"),TEXT("Pansement en tissu"),TEXT("bandage"),1,{{TEXT("cloth"),2}}},
         {TEXT("rag_rope"),TEXT("Corde en chiffons"),TEXT("rope"),1,{{TEXT("rags"),6}}},
         {TEXT("field_splint"),TEXT("Attelle de fortune"),TEXT("splint"),1,{{TEXT("wood"),2},{TEXT("rags"),4}}},
+        {TEXT("craft_arco"),TEXT("Arco"),TEXT("arco"),1,{{TEXT("wood"),4},{TEXT("scrap"),2},{TEXT("fiber"),3}}},
         // Same resource cost as the original ANOMALIA prototype recipe.
         {TEXT("saddle"),TEXT("Selle"),TEXT("saddle"),1,{{TEXT("fiber"),6},{TEXT("cloth"),4}}}
     };
