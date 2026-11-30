@@ -1,0 +1,49 @@
+name: Prepare read-only Google Drive verification
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-prepare-rclone.yml]
+permissions: {}
+jobs:
+  setup:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 10
+    steps:
+      - name: Set up official rclone and create Google sign-in shortcut
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          $root=Join-Path $env:LOCALAPPDATA 'ANOMALIAZ\DriveVerification'
+          $version='v1.72.1'
+          $name="rclone-$version-windows-amd64"
+          $exe=Join-Path $root "$name\rclone.exe"
+          $config=Join-Path $root 'google-readonly.conf'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          if(!(Test-Path -LiteralPath $exe)){
+            $base="https://downloads.rclone.org/$version"
+            $zip=Join-Path $root "$name.zip"
+            $checks=Join-Path $root 'SHA256SUMS'
+            Invoke-WebRequest -UseBasicParsing -Uri "$base/SHA256SUMS" -OutFile $checks
+            $match=Select-String -LiteralPath $checks -Pattern ('^([a-fA-F0-9]{64})\s+\*?'+[regex]::Escape("$name.zip")+'$')
+            if(!$match){throw 'Official SHA256 entry missing'}
+            Invoke-WebRequest -UseBasicParsing -Uri "$base/$name.zip" -OutFile $zip
+            if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ine $match.Matches[0].Groups[1].Value){throw 'rclone download checksum mismatch'}
+            Expand-Archive -LiteralPath $zip -DestinationPath $root
+            Remove-Item -LiteralPath $zip
+          }
+          & $exe version | Select-Object -First 1
+          if($LASTEXITCODE -ne 0){throw 'rclone failed to start'}
+          if(!(Test-Path -LiteralPath $config)){
+            $desktop=[Environment]::GetFolderPath('Desktop')
+            if(!$desktop -or !(Test-Path -LiteralPath $desktop)){throw 'Windows desktop unavailable'}
+            $shell=New-Object -ComObject WScript.Shell
+            $link=$shell.CreateShortcut((Join-Path $desktop 'ANOMALIA - Connecter Google Drive.lnk'))
+            $link.TargetPath=$exe
+            $link.Arguments='--config "'+$config+'" config create anomalia_verify drive scope drive.readonly'
+            $link.WorkingDirectory=$root
+            $link.Save()
+            Write-Host 'GOOGLE_SIGNIN_SHORTCUT_READY'
+          } else {
+            Write-Host 'GOOGLE_CONFIG_ALREADY_EXISTS'
+          }
