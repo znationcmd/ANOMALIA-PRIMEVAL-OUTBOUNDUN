@@ -18,7 +18,7 @@ jobs:
           if(!(Test-Path -LiteralPath $python)){$python='C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe'}
           @'
           from collections import deque, Counter
-          import json, pathlib, shutil, subprocess
+          import json, os, pathlib, subprocess
           journal = pathlib.Path(r"D:\ANOMALIA\unreal\Saved\CloudTransfer\Direct20261106\direct-copy-receipts.jsonl")
           folder = pathlib.PureWindowsPath(r"H:\Mon Drive\ANOMALIAZ\02_Modeles_3D\Transfert_Direct_20261106")
           expected_count = 157654
@@ -36,22 +36,23 @@ jobs:
               if relative in target:
                   raise SystemExit("Duplicate cloud path in receipts")
               target[relative] = row["bytes"]
-          rclone = shutil.which("rclone")
-          if not rclone:
-              raise SystemExit("No rclone executable. The client journal alone cannot verify remote files.")
-          remotes = subprocess.run([rclone, "listremotes"], capture_output=True, text=True, check=True).stdout.splitlines()
-          if not remotes:
-              raise SystemExit("No configured cloud remote.")
+          root = pathlib.Path(os.environ["LOCALAPPDATA"]) / "ANOMALIAZ" / "DriveVerification"
+          exe = root / "rclone-v1.72.1-windows-amd64" / "rclone.exe"
+          config = root / "google-readonly.conf"
+          if not exe.is_file() or not config.is_file():
+              raise SystemExit("Portable rclone or local Google authorization is missing.")
+          rclone = [str(exe), "--config", str(config)]
+          remotes = ["anomalia_verify:"]
           args = ["--drive-root-folder-id", "1a9GemSBLXFkNlw4n_mhm8O4OC8SLhQra", "--drive-skip-shortcuts"]
           remote = None
           for candidate in remotes:
-              probe = subprocess.run([rclone, "lsf", candidate, "--max-depth", "1", "--include", "direct-transfer-progress.json", *args], capture_output=True, text=True, timeout=40)
+              probe = subprocess.run([*rclone, "lsf", candidate, "--max-depth", "1", "--include", "direct-transfer-progress.json", *args], capture_output=True, text=True, timeout=40)
               if probe.returncode == 0 and "direct-transfer-progress.json" in probe.stdout.splitlines():
                   remote = candidate
                   break
           if remote is None:
               raise SystemExit("No configured remote can read the exact Google Drive folder.")
-          result = subprocess.run([rclone, "lsjson", remote, "--recursive", "--files-only", "--fast-list", *args], capture_output=True, text=True, encoding="utf-8", timeout=1400)
+          result = subprocess.run([*rclone, "lsjson", remote, "--recursive", "--files-only", "--fast-list", *args], capture_output=True, text=True, encoding="utf-8", timeout=1400)
           if result.returncode:
               raise SystemExit(f"Cloud folder listing failed: exit {result.returncode}")
           matches = Counter()
