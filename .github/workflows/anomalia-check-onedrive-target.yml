@@ -1,0 +1,21 @@
+name: Check OneDrive model archive destination
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-check-onedrive-target.yml]
+permissions: {}
+jobs:
+  check:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 5
+    steps:
+      - name: Check requested account without exposing other accounts
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          $accounts=@(Get-ChildItem 'HKCU:\Software\Microsoft\OneDrive\Accounts' -ErrorAction SilentlyContinue | ForEach-Object {Get-ItemProperty $_.PSPath})
+          $requested=@($accounts | Where-Object {$_.UserEmail -ieq 'znation.cmd@gmail.com'})
+          $roots=@($requested | Where-Object {$_.UserFolder -and (Test-Path -LiteralPath $_.UserFolder -PathType Container)})
+          Write-Host ('REQUESTED_ACCOUNT_PRESENT='+($requested.Count -gt 0))
+          Write-Host ('REQUESTED_ACCOUNT_SYNC_FOLDER_PRESENT='+($roots.Count -gt 0))
+          Write-Host ('ONEDRIVE_RUNNING='+[bool](Get-Process OneDrive -ErrorAction SilentlyContinue))
