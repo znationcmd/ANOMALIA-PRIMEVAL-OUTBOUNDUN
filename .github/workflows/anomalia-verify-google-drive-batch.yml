@@ -1,0 +1,67 @@
+name: Verify the ANOMALIA Google Drive transfer batch
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-verify-google-drive-batch.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 30
+    steps:
+      - name: Identify the exact receipts and compare against cloud file sizes
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          $python=Join-Path $env:UE_ROOT 'Engine\Binaries\ThirdParty\Python3\Win64\python.exe'
+          if(!(Test-Path -LiteralPath $python)){$python='C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe'}
+          @'
+          from collections import deque, Counter
+          import json, pathlib, shutil, subprocess
+          journal = pathlib.Path(r"D:\ANOMALIA\unreal\Saved\CloudTransfer\Direct20261106\direct-copy-receipts.jsonl")
+          folder = pathlib.PureWindowsPath(r"H:\Mon Drive\ANOMALIAZ\02_Modeles_3D\Transfert_Direct_20261106")
+          expected_count = 157654
+          expected_bytes = 158599746383
+          with journal.open(encoding="utf-8") as source:
+              batch = deque((line for line in source if line.strip()), maxlen=expected_count)
+          entries = [json.loads(line) for line in batch]
+          total = sum(row["bytes"] for row in entries)
+          print(f"RECEIPTS={len(entries)} BYTES={total}", flush=True)
+          if len(entries) != expected_count or total != expected_bytes:
+              raise SystemExit("The journal tail does not match the recorded batch. No files were modified.")
+          target = {}
+          for row in entries:
+              relative = pathlib.PureWindowsPath(row["cloudPath"]).relative_to(folder).as_posix()
+              if relative in target:
+                  raise SystemExit("Duplicate cloud path in receipts")
+              target[relative] = row["bytes"]
+          rclone = shutil.which("rclone")
+          if not rclone:
+              raise SystemExit("No rclone executable. The client journal alone cannot verify remote files.")
+          remotes = subprocess.run([rclone, "listremotes"], capture_output=True, text=True, check=True).stdout.splitlines()
+          if not remotes:
+              raise SystemExit("No configured cloud remote.")
+          args = ["--drive-root-folder-id", "1a9GemSBLXFkNlw4n_mhm8O4OC8SLhQra", "--drive-skip-shortcuts"]
+          remote = None
+          for candidate in remotes:
+              probe = subprocess.run([rclone, "lsf", candidate, "--max-depth", "1", "--include", "direct-transfer-progress.json", *args], capture_output=True, text=True, timeout=40)
+              if probe.returncode == 0 and "direct-transfer-progress.json" in probe.stdout.splitlines():
+                  remote = candidate
+                  break
+          if remote is None:
+              raise SystemExit("No configured remote can read the exact Google Drive folder.")
+          result = subprocess.run([rclone, "lsjson", remote, "--recursive", "--files-only", "--fast-list", *args], capture_output=True, text=True, encoding="utf-8", timeout=1400)
+          if result.returncode:
+              raise SystemExit(f"Cloud folder listing failed: exit {result.returncode}")
+          matches = Counter()
+          for row in json.loads(result.stdout):
+              path = row["Path"]
+              if path in target and row["Size"] == target[path]:
+                  matches[path] += 1
+          verified = [path for path in target if matches[path] == 1]
+          ambiguous = sum(count > 1 for count in matches.values())
+          print(f"CLOUD_MATCHED_FILES={len(verified)} CLOUD_MATCHED_BYTES={sum(target[path] for path in verified)} AMBIGUOUS={ambiguous} UNCONFIRMED={len(target)-len(verified)}", flush=True)
+          raise SystemExit(0 if len(verified) == len(target) else 2)
+          '@ | & $python -B -
+          exit $LASTEXITCODE
