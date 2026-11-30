@@ -1,0 +1,24 @@
+name: Diagnose recurring SKARVIK transfer errors
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/skarvik-storage-event-audit.yml]
+permissions: {}
+jobs:
+  storage-events:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 5
+    steps:
+      - name: Match storage errors to the destination disk
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          $partition=Get-Partition -DriveLetter E -ErrorAction Stop
+          Get-Disk -Number $partition.DiskNumber | Select-Object Number,FriendlyName,BusType,HealthStatus,OperationalStatus | Format-List
+          fsutil dirty query E:
+          $ids=7,11,15,50,51,55,57,98,129,140,153,157
+          $events=Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-24); ID=$ids} -ErrorAction SilentlyContinue
+          $events | Where-Object {$_.ProviderName -match 'disk|ntfs|stor|uas|usb'} |
+            Group-Object ProviderName,Id | Sort-Object Count -Descending | Select-Object Count,Name | Format-Table
+          $events | Where-Object {$_.ProviderName -match 'disk|ntfs|stor|uas|usb'} |
+            Select-Object -First 18 TimeCreated,Id,ProviderName,Message | Format-List
