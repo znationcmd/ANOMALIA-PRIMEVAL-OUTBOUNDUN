@@ -34,13 +34,20 @@ jobs:
           }
           & $exe version | Select-Object -First 1
           if($LASTEXITCODE -ne 0){throw 'rclone failed to start'}
-          if(!(Test-Path -LiteralPath $config)){
+          if(!(Test-Path -LiteralPath $config) -or !(Get-Content -LiteralPath $config | Where-Object {$_ -match '^token\s*='})){
             $desktop=[Environment]::GetFolderPath('Desktop')
             if(!$desktop -or !(Test-Path -LiteralPath $desktop)){throw 'Windows desktop unavailable'}
             $shell=New-Object -ComObject WScript.Shell
             $link=$shell.CreateShortcut((Join-Path $desktop 'ANOMALIA - Connecter Google Drive.lnk'))
-            $link.TargetPath=$exe
-            $link.Arguments='--config "'+$config+'" config create anomalia_verify drive scope drive.readonly'
+            $launcher=Join-Path $root 'connect-google-drive.cmd'
+            @(
+              '@echo off'
+              'title ANOMALIA - Connexion Google Drive'
+              ('"'+$exe+'" --config "'+$config+'" config create anomalia_verify drive scope drive.readonly')
+              'pause'
+            ) | Set-Content -LiteralPath $launcher -Encoding ASCII
+            $link.TargetPath=$env:ComSpec
+            $link.Arguments='/d /c ""'+$launcher+'""'
             $link.WorkingDirectory=$root
             $link.Save()
             Write-Host 'GOOGLE_SIGNIN_SHORTCUT_READY'
