@@ -1,0 +1,29 @@
+name: Find recent ANOMALIA model sources on D
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-recent-models-d.yml]
+permissions: {}
+jobs:
+  inventory:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 6
+    steps:
+      - name: List recent model files in project asset folders
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          $roots=@('D:\ANOMALIA\sketchfab','D:\ANOMALIA\FabImports','D:\ANOMALIA\unreal\SourceAssets','D:\ANOMALIAZ\02_Modeles_3D','D:\ANOMALIAZ\01_Projet_Principal\unreal\SourceAssets','D:\Sketchfab','D:\FabImports')
+          $recent=foreach($root in $roots){
+            if(Test-Path -LiteralPath $root -PathType Container){
+              Write-Host ('SCANNED='+$root)
+              Get-ChildItem -LiteralPath $root -File -Recurse -ErrorAction SilentlyContinue | Where-Object {
+                $_.Extension -in '.zip','.7z','.rar','.fbx','.obj','.glb','.gltf','.blend' -and
+                ($_.LastWriteTime -ge (Get-Date).AddDays(-7) -or $_.CreationTime -ge (Get-Date).AddDays(-7))
+              }
+            }
+          }
+          $recent=@($recent | Sort-Object FullName -Unique)
+          Write-Host ('RECENT_MODEL_FILES='+$recent.Count)
+          $recent | Sort-Object -Property @{Expression={if($_.CreationTime -gt $_.LastWriteTime){$_.CreationTime}else{$_.LastWriteTime}};Descending=$true} |
+            Select-Object -First 50 | ForEach-Object { Write-Host ('MODEL='+$_.Name+' MIB='+[math]::Round($_.Length/1MB,2)) }
