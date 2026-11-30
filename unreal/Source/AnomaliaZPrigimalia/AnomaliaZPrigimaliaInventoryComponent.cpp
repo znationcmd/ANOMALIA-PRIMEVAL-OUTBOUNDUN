@@ -1162,7 +1162,7 @@ const TArray<FAnomaliaZPrigimaliaHandcraftRecipe>& UAnomaliaZPrigimaliaInventory
         {TEXT("cloth_bandage"),TEXT("Pansement en tissu"),TEXT("bandage"),1,{{TEXT("cloth"),2}}},
         {TEXT("rag_rope"),TEXT("Corde en chiffons"),TEXT("rope"),1,{{TEXT("rags"),6}}},
         {TEXT("field_splint"),TEXT("Attelle de fortune"),TEXT("splint"),1,{{TEXT("wood"),2},{TEXT("rags"),4}}},
-        {TEXT("craft_arco"),TEXT("Arco"),TEXT("arco"),1,{{TEXT("wood"),4},{TEXT("scrap"),2},{TEXT("fiber"),3}}},
+        {TEXT("craft_arco"),TEXT("Arco"),TEXT("arco"),1,{{TEXT("long_stick"),1},{TEXT("rope"),1}}},
         // Same resource cost as the original ANOMALIA prototype recipe.
         {TEXT("saddle"),TEXT("Selle"),TEXT("saddle"),1,{{TEXT("fiber"),6},{TEXT("cloth"),4}}}
     };
