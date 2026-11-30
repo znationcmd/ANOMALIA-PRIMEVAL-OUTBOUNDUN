@@ -1,0 +1,72 @@
+name: Resume ANOMALIA 3D archives on Google Drive
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-resume-google-drive-models.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: anomalia-full-resource-cloud-transfer
+  cancel-in-progress: false
+jobs:
+  copy:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 320
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        batch: [1]
+    steps:
+      - name: Verify the previously confirmed Google Drive destination
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          if(!(Get-Process GoogleDriveFS -ErrorAction SilentlyContinue)){throw 'Google Drive is not running on the PC'}
+          $anchor='H:\Mon Drive\ANOMALIAZ\02_Modeles_3D\Sketchfab\carrier-truck-renault-premium-dxi-440.zip'
+          if(!(Test-Path -LiteralPath $anchor -PathType Leaf)){throw 'Previously verified Google Drive archive not found on H'}
+          Get-PSDrive C,H | ForEach-Object { Write-Host ($_.Name+' free GiB='+[math]::Round($_.Free/1GB,2)) }
+      - uses: actions/checkout@v4
+        with:
+          path: direct-models-${{ github.run_id }}-${{ matrix.batch }}
+          sparse-checkout: scripts/ue5/direct-copy-all-game-models-to-cloud.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Prepare direct-copy checkpoint and reports
+        id: plan
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $out=Join-Path $env:RUNNER_TEMP ('direct-models-'+$env:GITHUB_RUN_ID+'-${{ matrix.batch }}')
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          "CLOUD_TRANSFER_OUT=$out" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $missing=!(Test-Path -LiteralPath 'D:\ANOMALIA\unreal\Saved\CloudTransfer\Direct20261106\direct-source-plan.jsonl')
+          "needed=$($missing.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - uses: actions/download-artifact@v4
+        if: steps.plan.outputs.needed == 'true'
+        with:
+          name: mission-all-existing-local-resource-plan
+          run-id: 41842801517
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ env.CLOUD_TRANSFER_OUT }}/plan/
+      - uses: actions/download-artifact@v4
+        if: steps.plan.outputs.needed == 'true'
+        with:
+          name: all-C-D-game-resource-categories
+          run-id: 41974129695
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ env.CLOUD_TRANSFER_OUT }}/inventory/
+      - name: Benchmark and accelerate City Sample and remaining resource copies
+        timeout-minutes: 300
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference='Stop'
+          $script=Join-Path $env:GITHUB_WORKSPACE ('direct-models-'+$env:GITHUB_RUN_ID+'-${{ matrix.batch }}\scripts\ue5\direct-copy-all-game-models-to-cloud.py')
+          & 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe' -B $script
+          if($LASTEXITCODE -ne 0){throw 'Direct copy stopped; originals preserved and next batch can resume'}
+      - uses: actions/upload-artifact@v4
+        if: always() && env.CLOUD_TRANSFER_OUT != ''
+        with:
+          name: direct-models-cloud-receipts-${{ matrix.batch }}
+          path: ${{ env.CLOUD_TRANSFER_OUT }}/direct-transfer-summary.json
+          if-no-files-found: warn
