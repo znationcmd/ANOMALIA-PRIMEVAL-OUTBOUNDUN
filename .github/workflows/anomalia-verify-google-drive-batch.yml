@@ -54,15 +54,23 @@ jobs:
               raise SystemExit("No configured remote can read the exact Google Drive folder.")
           result = subprocess.run([*rclone, "lsjson", remote, "--recursive", "--files-only", "--fast-list", *args], capture_output=True, text=True, encoding="utf-8", timeout=1400)
           if result.returncode:
-              raise SystemExit(f"Cloud folder listing failed: exit {result.returncode}")
+              details = result.stderr.lower()
+              groups = ("rate limit", "quota", "403", "401", "429", "timeout", "duplicate",
+                        "out of memory", "access denied", "connection reset", "not found", "decode", "panic")
+              print("CLOUD_LIST_ERRORS=" + ",".join(key for key in groups if key in details), flush=True)
+          try:
+              listed = json.loads(result.stdout)
+          except json.JSONDecodeError:
+              raise SystemExit(f"No usable Google Drive listing: exit {result.returncode}")
           matches = Counter()
-          for row in json.loads(result.stdout):
+          for row in listed:
               path = row["Path"]
               if path in target and row["Size"] == target[path]:
                   matches[path] += 1
           verified = [path for path in target if matches[path] == 1]
           ambiguous = sum(count > 1 for count in matches.values())
           print(f"CLOUD_MATCHED_FILES={len(verified)} CLOUD_MATCHED_BYTES={sum(target[path] for path in verified)} AMBIGUOUS={ambiguous} UNCONFIRMED={len(target)-len(verified)}", flush=True)
-          raise SystemExit(0 if len(verified) == len(target) else 2)
+          print(f"CLOUD_LIST_EXIT={result.returncode}", flush=True)
+          raise SystemExit(0 if not result.returncode and len(verified) == len(target) else 2)
           '@ | & $python -B -
           exit $LASTEXITCODE
