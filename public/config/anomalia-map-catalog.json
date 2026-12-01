@@ -839,6 +839,56 @@
           "chapelle aux trois cloches",
           "auberge abandonnée",
           "ancien relais forestier"
+        ],
+        "villageSites": [
+          {
+            "name": "Les Trois Cloches",
+            "gameplayRole": "Village refuge : point de regroupement et point de retour de la route"
+          },
+          {
+            "name": "Le Gué Muet",
+            "gameplayRole": "Passage forestier : repères pour traverser le gué de jour"
+          },
+          {
+            "name": "Les Ronces",
+            "gameplayRole": "Jardins abandonnés : provisions et sentiers envahis"
+          },
+          {
+            "name": "La Fosse aux Pins",
+            "gameplayRole": "Dépôt de bûcherons : outils et bois"
+          },
+          {
+            "name": "L’Orée Grise",
+            "gameplayRole": "Poste de garde forestier : indices sur les mouvements nocturnes"
+          },
+          {
+            "name": "Le Moulin Veuf",
+            "gameplayRole": "Moulin : pièces mécaniques et accès à un ancien chemin"
+          },
+          {
+            "name": "La Combe Noire",
+            "gameplayRole": "Maisons à flanc de pente : abris et raccourci vers le relais"
+          },
+          {
+            "name": "Le Hameau des Cendres",
+            "gameplayRole": "Hameau incendié : traces des premiers habitants"
+          },
+          {
+            "name": "Les Saules Tordus",
+            "gameplayRole": "Ferme des Saules : eau et matériel agricole"
+          },
+          {
+            "name": "La Croix Perdue",
+            "gameplayRole": "Carrefour rural : panneaux contradictoires pour enquêter sur la boucle"
+          },
+          {
+            "name": "Les Lanternes",
+            "gameplayRole": "Atelier des Lanternes : éclairage et refuge de passage"
+          },
+          {
+            "name": "La Dernière Clairière",
+            "gameplayRole": "Clairière reculée : point d’observation et indices sur la forêt"
+          }
         ]
       }
     }
