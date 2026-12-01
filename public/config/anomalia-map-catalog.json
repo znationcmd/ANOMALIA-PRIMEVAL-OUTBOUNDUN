@@ -889,7 +889,41 @@
             "name": "La Dernière Clairière",
             "gameplayRole": "Clairière reculée : point d’observation et indices sur la forêt"
           }
-        ]
+        ],
+        "refugeGameplay": {
+          "location": "Les Trois Cloches",
+          "status": "planned-not-implemented",
+          "arrivalSignal": "Trois coups de cloche avant la nuit, audibles dans les environs du refuge",
+          "services": [
+            {
+              "name": "Atelier",
+              "reward": "Réparer et fabriquer avec les pièces rapportées des villages"
+            },
+            {
+              "name": "Infirmerie",
+              "reward": "Soigner les blessures et récupérer en sécurité"
+            },
+            {
+              "name": "Coffre personnel",
+              "reward": "Déposer et récupérer ses ressources entre les expéditions"
+            },
+            {
+              "name": "Carte commune",
+              "reward": "Assembler les indices rapportés et révéler une nouvelle piste"
+            }
+          ],
+          "communityProjects": [
+            "Rétablir l’électricité",
+            "Renforcer les volets",
+            "Remettre le puits en service"
+          ],
+          "nightShelter": {
+            "safeWhenSecured": true,
+            "voluntaryReturn": true,
+            "outerHamletsOfferTemporaryShelter": true
+          },
+          "progression": "Les ressources des villages améliorent durablement le refuge. Les améliorations et les indices donnent des raisons de repartir le lendemain."
+        }
       }
     }
   ],
