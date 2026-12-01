@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "description": "30 independent ANOMALIA'Z PRIGIMALIA maps according to user master list: SKARVIK and DRAZOVIA are the two principal maps, 28 further maps are planned or in development. Catalog entries do not certify an installed Unreal .umap or a playable world. Existing UE packages untouched.",
+  "description": "31 independent ANOMALIA'Z PRIGIMALIA maps according to user master list: SKARVIK and DRAZOVIA are the two principal maps, 29 further maps are planned or in development. Catalog entries do not certify an installed Unreal .umap or a playable world. Existing UE packages untouched.",
   "maps": [
     {
       "id": "archipelago-v2",
@@ -787,9 +787,28 @@
       "gameplayAndCollisionPlaytested": false,
       "settlementPlacementStatus": "not-yet-validated",
       "catalogueClass": "future-planned-or-in-development"
+    },
+    {
+      "id": "from-v1",
+      "displayName": "FROM",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_FROM",
+      "widthKm": 11,
+      "heightKm": 11,
+      "areaKm2": 121,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "validation": "settlement-plan-only",
+      "saveNamespace": "from-v1",
+      "terrainBiome": "dense-temperate-forest-village-clearings",
+      "settlementTypes": [
+        "village"
+      ],
+      "targetLocalities": 12,
+      "settlementPlacementStatus": "planned-village-clearings-native-world-pending",
+      "catalogueClass": "future-planned-or-in-development"
     }
   ],
-  "mapCount": 30,
+  "mapCount": 31,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
@@ -808,7 +827,8 @@
     "latestRequestedWorlds": [
       "yudinavia-v1",
       "moscovie-v1",
-      "corsivia-v1"
+      "corsivia-v1",
+      "from-v1"
     ]
   }
 }
