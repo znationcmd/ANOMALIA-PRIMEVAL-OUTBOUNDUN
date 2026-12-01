@@ -69,7 +69,8 @@ jobs:
           confirmed_bytes = sum(row[1] for row in done.values())
           failed_groups = 0
           print(f"RESUMED_GROUPS={len(done)} MATCHED={confirmed_count} BYTES={confirmed_bytes}", flush=True)
-          for index, (prefix, expected) in enumerate(groups.items(), 1):
+          ordered_groups = sorted(groups.items(), key=lambda group: sum(group[1].values()), reverse=True)
+          for index, (prefix, expected) in enumerate(ordered_groups, 1):
               if prefix in done:
                   continue
               rate = ["--tpslimit", "3", "--tpslimit-burst", "1", "--checkers", "4", "--retries", "2"]
