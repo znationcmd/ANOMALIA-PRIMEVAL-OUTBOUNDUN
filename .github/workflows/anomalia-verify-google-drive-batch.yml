@@ -4,6 +4,9 @@ on:
     branches: [ops/native-map-availability-audit]
     paths: [.github/workflows/anomalia-verify-google-drive-batch.yml]
 permissions: {}
+concurrency:
+  group: anomalia-drive-batch-verification
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: [self-hosted, Windows, X64, anomalia-ue5]
@@ -18,7 +21,7 @@ jobs:
           if(!(Test-Path -LiteralPath $python)){$python='C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe'}
           @'
           from collections import deque, Counter
-          import json, os, pathlib, subprocess
+          import hashlib, json, os, pathlib, subprocess
           journal = pathlib.Path(r"D:\ANOMALIA\unreal\Saved\CloudTransfer\Direct20261106\direct-copy-receipts.jsonl")
           folder = pathlib.PureWindowsPath(r"H:\Mon Drive\ANOMALIAZ\02_Modeles_3D\Transfert_Direct_20261106")
           expected_count = 157654
@@ -59,8 +62,16 @@ jobs:
               prefix = "/".join(parts[:depth])
               groups.setdefault(prefix, {})[path] = size
 
-          confirmed_count = confirmed_bytes = failed_groups = 0
+          fingerprint = hashlib.sha256("".join(batch).encode("utf-8")).hexdigest()
+          checkpoint = root / ("verified-groups-" + fingerprint + ".json")
+          done = json.loads(checkpoint.read_text(encoding="utf-8")) if checkpoint.is_file() else {}
+          confirmed_count = sum(row[0] for row in done.values())
+          confirmed_bytes = sum(row[1] for row in done.values())
+          failed_groups = 0
+          print(f"RESUMED_GROUPS={len(done)} MATCHED={confirmed_count} BYTES={confirmed_bytes}", flush=True)
           for index, (prefix, expected) in enumerate(groups.items(), 1):
+              if prefix in done:
+                  continue
               rate = ["--tpslimit", "3", "--tpslimit-burst", "1", "--checkers", "4", "--retries", "2"]
               mode = ["--recursive", "--fast-list"] if prefix else ["--max-depth", "1"]
               try:
@@ -69,7 +80,11 @@ jobs:
                   if result.returncode:
                       reason = result.stderr.lower()
                       kinds = ("quota", "403", "401", "429", "timeout", "not found", "rate limit")
-                      raise ValueError(",".join(kind for kind in kinds if kind in reason) or "listing_error")
+                      label = ",".join(kind for kind in kinds if kind in reason) or "listing_error"
+                      if "quota" in reason or "rate limit" in reason or "429" in reason:
+                          print(f"CLOUD_PAUSED={label} MATCHED={confirmed_count} BYTES={confirmed_bytes}", flush=True)
+                          raise SystemExit(75)
+                      raise ValueError(label)
                   rows = json.loads(result.stdout)
               except (ValueError, subprocess.TimeoutExpired) as error:
                   failed_groups += 1
@@ -82,7 +97,13 @@ jobs:
                       counts[path] += 1
               verified = [path for path in expected if counts[path] == 1]
               confirmed_count += len(verified)
-              confirmed_bytes += sum(expected[path] for path in verified)
+              group_bytes = sum(expected[path] for path in verified)
+              confirmed_bytes += group_bytes
+              if len(verified) == len(expected):
+                  done[prefix] = [len(verified), group_bytes]
+                  staged = checkpoint.with_suffix(".tmp")
+                  staged.write_text(json.dumps(done), encoding="utf-8")
+                  staged.replace(checkpoint)
               print(f"GROUP={index}/{len(groups)} EXPECTED={len(expected)} MATCHED={len(verified)} TOTAL_MATCHED={confirmed_count} TOTAL_BYTES={confirmed_bytes}", flush=True)
 
           print(f"CLOUD_MATCHED_FILES={confirmed_count} CLOUD_MATCHED_BYTES={confirmed_bytes} UNCONFIRMED={len(target)-confirmed_count} FAILED_GROUPS={failed_groups}", flush=True)
