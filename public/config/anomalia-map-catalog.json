@@ -805,7 +805,42 @@
       ],
       "targetLocalities": 12,
       "settlementPlacementStatus": "planned-village-clearings-native-world-pending",
-      "catalogueClass": "future-planned-or-in-development"
+      "catalogueClass": "future-planned-or-in-development",
+      "horrorLayout": {
+        "centralVillage": "Les Trois Cloches",
+        "villageNames": [
+          "Les Trois Cloches",
+          "Le Gué Muet",
+          "Les Ronces",
+          "La Fosse aux Pins",
+          "L’Orée Grise",
+          "Le Moulin Veuf",
+          "La Combe Noire",
+          "Le Hameau des Cendres",
+          "Les Saules Tordus",
+          "La Croix Perdue",
+          "Les Lanternes",
+          "La Dernière Clairière"
+        ],
+        "centralVillageBuildings": 11,
+        "hamletBuildings": 5,
+        "forestBetweenClearings": true,
+        "routeLoop": {
+          "enabled": true,
+          "returnTo": "centralVillage",
+          "trigger": "outer-road-exit"
+        },
+        "dayNight": {
+          "day": "exploration et récupération",
+          "dusk": "rentrer se mettre à l’abri",
+          "night": "créatures propres à ANOMALIA’Z dans la forêt et aux lisières"
+        },
+        "landmarks": [
+          "chapelle aux trois cloches",
+          "auberge abandonnée",
+          "ancien relais forestier"
+        ]
+      }
     }
   ],
   "mapCount": 31,
