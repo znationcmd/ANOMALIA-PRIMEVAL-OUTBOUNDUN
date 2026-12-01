@@ -141,7 +141,7 @@ def site_plan(spec,sampler=None):
     environment=biome(spec)
     seed=seed_for(key)
     rng=random.Random(seed)
-    classes=class_sequence(count,environment)
+    classes=["village"]*count if spec.get("settlementTypes")==["village"] else class_sequence(count,environment)
     minimum=max(470.,min(3600.,math.sqrt(width*height/max(1,count))*0.35))
     result=[]
     unused=0
@@ -232,13 +232,13 @@ def make_plan(spec,sampler=None):
     }
 def build_catalog_plan(catalog):
     maps=catalog["maps"]
-    if len(maps)!=30 or len({m["id"] for m in maps})!=30:
-        raise ValueError("Exactly 30 distinct maps required")
+    if not maps or len({m["id"] for m in maps})!=len(maps):
+        raise ValueError("Catalog must contain distinct maps")
     plans=[make_plan(m) for m in maps]
     if any(not x["worldPackage"] for x in plans):raise ValueError("Unregistered UE map package")
     return {"schemaVersion":1,"generationVersion":VERSION,"seedPolicy":"sha256-per-original-map-id",
         "project":"D:/ANOMALIA/unreal/AnomaliaPrimeval.uproject",
-        "levelCount":30,"nativeWorldSourcePreserved":True,
+        "levelCount":len(plans),"nativeWorldSourcePreserved":True,
         "reusesOriginalMeshes":REAL_BUILDING_ASSETS,"reusesOriginalRoadMeshes":REAL_ROAD_ASSETS,
         "plannedLocalitiesTotal":sum(x["proposedLocalities"] for x in plans),
         "plannedRegionalLinksTotal":sum(len(x["regionalRoadGraph"]) for x in plans),
