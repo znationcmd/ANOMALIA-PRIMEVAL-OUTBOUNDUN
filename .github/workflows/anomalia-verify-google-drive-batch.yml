@@ -7,7 +7,7 @@ permissions: {}
 jobs:
   verify:
     runs-on: [self-hosted, Windows, X64, anomalia-ue5]
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - name: Identify the exact receipts and compare against cloud file sizes
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
@@ -52,25 +52,41 @@ jobs:
                   break
           if remote is None:
               raise SystemExit("No configured remote can read the exact Google Drive folder.")
-          result = subprocess.run([*rclone, "lsjson", remote, "--recursive", "--files-only", "--fast-list", *args], capture_output=True, text=True, encoding="utf-8", timeout=1400)
-          if result.returncode:
-              details = result.stderr.lower()
-              groups = ("rate limit", "quota", "403", "401", "429", "timeout", "duplicate",
-                        "out of memory", "access denied", "connection reset", "not found", "decode", "panic")
-              print("CLOUD_LIST_ERRORS=" + ",".join(key for key in groups if key in details), flush=True)
-          try:
-              listed = json.loads(result.stdout)
-          except json.JSONDecodeError:
-              raise SystemExit(f"No usable Google Drive listing: exit {result.returncode}")
-          matches = Counter()
-          for row in listed:
-              path = row["Path"]
-              if path in target and row["Size"] == target[path]:
-                  matches[path] += 1
-          verified = [path for path in target if matches[path] == 1]
-          ambiguous = sum(count > 1 for count in matches.values())
-          print(f"CLOUD_MATCHED_FILES={len(verified)} CLOUD_MATCHED_BYTES={sum(target[path] for path in verified)} AMBIGUOUS={ambiguous} UNCONFIRMED={len(target)-len(verified)}", flush=True)
-          print(f"CLOUD_LIST_EXIT={result.returncode}", flush=True)
-          raise SystemExit(0 if not result.returncode and len(verified) == len(target) else 2)
+          groups = {}
+          for path, size in target.items():
+              parts = path.split("/")
+              depth = min(3 if parts[0] in ("C", "D") else 2, len(parts) - 1)
+              prefix = "/".join(parts[:depth])
+              groups.setdefault(prefix, {})[path] = size
+
+          confirmed_count = confirmed_bytes = failed_groups = 0
+          for index, (prefix, expected) in enumerate(groups.items(), 1):
+              rate = ["--tpslimit", "3", "--tpslimit-burst", "1", "--checkers", "4", "--retries", "2"]
+              mode = ["--recursive", "--fast-list"] if prefix else ["--max-depth", "1"]
+              try:
+                  result = subprocess.run([*rclone, "lsjson", remote + prefix, "--files-only", *mode, *rate, *args],
+                                          capture_output=True, text=True, encoding="utf-8", timeout=900)
+                  if result.returncode:
+                      reason = result.stderr.lower()
+                      kinds = ("quota", "403", "401", "429", "timeout", "not found", "rate limit")
+                      raise ValueError(",".join(kind for kind in kinds if kind in reason) or "listing_error")
+                  rows = json.loads(result.stdout)
+              except (ValueError, subprocess.TimeoutExpired) as error:
+                  failed_groups += 1
+                  print(f"GROUP={index}/{len(groups)} LIST_FAILED={type(error).__name__} EXIT_DETAIL={str(error) if type(error) is ValueError else 'timeout'}", flush=True)
+                  continue
+              counts = Counter()
+              for row in rows:
+                  path = prefix + "/" + row["Path"] if prefix else row["Path"]
+                  if path in expected and row["Size"] == expected[path]:
+                      counts[path] += 1
+              verified = [path for path in expected if counts[path] == 1]
+              confirmed_count += len(verified)
+              confirmed_bytes += sum(expected[path] for path in verified)
+              print(f"GROUP={index}/{len(groups)} EXPECTED={len(expected)} MATCHED={len(verified)} TOTAL_MATCHED={confirmed_count} TOTAL_BYTES={confirmed_bytes}", flush=True)
+
+          print(f"CLOUD_MATCHED_FILES={confirmed_count} CLOUD_MATCHED_BYTES={confirmed_bytes} UNCONFIRMED={len(target)-confirmed_count} FAILED_GROUPS={failed_groups}", flush=True)
+          raise SystemExit(0 if not failed_groups and confirmed_count == len(target) else 2)
+
           '@ | & $python -B -
           exit $LASTEXITCODE
