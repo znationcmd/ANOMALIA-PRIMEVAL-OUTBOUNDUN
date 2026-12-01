@@ -40,11 +40,21 @@ jobs:
           Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
           if($e.Free -lt 60GB){throw 'Not enough E drive space for project copy and packaging'}
-          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1'
+          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}'
           if((Test-Path (Join-Path $root 'runtime-report.json')) -or @(Get-ChildItem -LiteralPath (Join-Path $root 'package') -ErrorAction SilentlyContinue).Count){throw 'Existing game package or runtime report found; refusing reuse'}
           $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
           New-Item -ItemType Directory -Force -Path $clone,$out,$tmp,$ddc|Out-Null
-          $rcargs=@($source,$clone,'/E','/XJ','/R:1','/W:1','/MT:12','/COPY:DAT','/DCOPY:DAT','/Z','/NP',('/LOG:'+(Join-Path $root 'robocopy.log')),'/XD',(Join-Path $source 'Saved'),(Join-Path $source 'Intermediate'),(Join-Path $source 'DerivedDataCache'),(Join-Path $source '.git'),(Join-Path $source '.vs'),'/XF','*.tmp','*.log')
+          $rcargs=@($source,$clone,'/E','/XJ','/R:1','/W:1','/MT:4','/COPY:DAT','/DCOPY:DAT','/Z','/NP',('/LOG:'+(Join-Path $root 'robocopy.log')),'/XD',(Join-Path $source 'Saved'),(Join-Path $source 'Intermediate'),(Join-Path $source 'DerivedDataCache'),(Join-Path $source '.git'),(Join-Path $source '.vs'),'/XF','*.tmp','*.log')
+          foreach($file in @($project,$mapFile,$material)){
+            $relative=$file.Substring($source.Length+1)
+            $target=Join-Path $clone $relative
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            Copy-Item -LiteralPath $file -Destination $target -ErrorAction Stop
+            if((Get-FileHash -LiteralPath $file).Hash -ne (Get-FileHash -LiteralPath $target).Hash){
+              throw 'E volume copy probe failed SHA256 comparison'
+            }
+          }
+          Write-Host 'E_COPY_PROBE_SHA256_OK=3'
           & robocopy.exe @rcargs
           $rc=$LASTEXITCODE
           Write-Host ('PROJECT_ROBOCOPY_EXIT='+$rc)
@@ -150,7 +160,7 @@ jobs:
         if: always()
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
-          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\robocopy.log'
+          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log'
           if(Test-Path -LiteralPath $log){
             Get-Content -LiteralPath $log -Tail 60
           } else {
@@ -161,9 +171,9 @@ jobs:
         with:
           name: anomalia-skarvik-e-drive-rebuild-report
           path: |
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\buildcookrun.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\runtime-report.json
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\runtime.stdout.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\runtime.stderr.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46297743840-1\robocopy.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\buildcookrun.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime-report.json
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stdout.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stderr.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log
           if-no-files-found: warn
