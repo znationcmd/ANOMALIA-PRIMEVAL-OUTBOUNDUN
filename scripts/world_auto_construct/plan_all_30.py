@@ -212,6 +212,12 @@ def road_graph(sites):
     return routes
 def make_plan(spec,sampler=None):
     sites,unplaced,spacing,(width,height),environment,seed=site_plan(spec,sampler)
+    horror=spec.get("horrorLayout")
+    if horror:
+        for index,site in enumerate(sites):
+            site["displayName"]=horror["villageNames"][index]
+            site["buildingTarget"]=horror["centralVillageBuildings"] if index==0 else horror["hamletBuildings"]
+            site["role"]="centralVillage" if index==0 else "forestHamlet"
     roads=road_graph(sites)
     return {
         "id":spec["id"],"name":spec["displayName"],
@@ -219,6 +225,7 @@ def make_plan(spec,sampler=None):
         "worldSizeMeters":[round(width,1),round(height,1)],
         "biomeConstructionPalette":environment,
         "terrainTheme":spec.get("terrainBiome"),
+        **({"horrorLayout":horror} if horror else {}),
         "architectureThemeVerified":False,
         "seed":seed,"requestedLocalities":density(spec),"proposedLocalities":len(sites),
         "unplacedBecauseNoDryGround":unplaced,"minimumSiteSpacingMeters":round(spacing,1),
