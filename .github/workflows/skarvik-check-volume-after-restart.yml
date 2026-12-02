@@ -1,0 +1,24 @@
+name: Identify Windows storage available for ANOMALIA
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/skarvik-check-volume-after-restart.yml]
+permissions: {}
+jobs:
+  storage:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 5
+    steps:
+      - name: Identify volumes without writing to them
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected runner'}
+          Get-Disk | Select-Object Number,BusType,HealthStatus,OperationalStatus,IsOffline | Format-Table
+          Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter,FileSystem,HealthStatus,OperationalStatus,
+            @{Name='FreeGiB';Expression={[math]::Round($_.SizeRemaining/1GB,2)}} | Format-Table
+          $partition=Get-Partition -DriveLetter E -ErrorAction SilentlyContinue
+          if($partition){Write-Host ('E_DISK_NUMBER='+$partition.DiskNumber)}
+          Write-Host ('E_ROOT_READABLE='+[bool](Test-Path -LiteralPath 'E:\'))
+          Write-Host ('SKARVIK_RESUME_FOLDER_READABLE='+[bool](Test-Path -LiteralPath 'E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1'))
+          fsutil dirty query E:
+          exit 0
