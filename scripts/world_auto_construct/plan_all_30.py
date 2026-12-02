@@ -226,6 +226,7 @@ def make_plan(spec,sampler=None):
         "biomeConstructionPalette":environment,
         "terrainTheme":spec.get("terrainBiome"),
         **({"horrorLayout":horror} if horror else {}),
+        **({"moonlightLayout":spec["moonlightLayout"]} if "moonlightLayout" in spec else {}),
         "architectureThemeVerified":False,
         "seed":seed,"requestedLocalities":density(spec),"proposedLocalities":len(sites),
         "unplacedBecauseNoDryGround":unplaced,"minimumSiteSpacingMeters":round(spacing,1),
