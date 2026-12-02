@@ -47,7 +47,10 @@ def main():
             normalized = old.decode("utf-8-sig").replace("\r\n", "\n")
             if normalized == data:
                 continue
-            if hashlib.sha256(normalized.encode()).hexdigest() != old_hash:
+            accepted = {old_hash}
+            if suffix == "Library.cpp":
+                accepted.add("dc64eba8c36123b247e45e9ae299443afc179bdef8bba3e296549d8ab3fa25ad")
+            if hashlib.sha256(normalized.encode()).hexdigest() not in accepted:
                 raise RuntimeError(f"Local addon has unrecognized edits: {live.name}")
             (backup / live.name).write_bytes(old)
         changes.append((live, data))

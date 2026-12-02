@@ -11,27 +11,27 @@
 #include "UObject/Package.h"
 #include "Misc/PackageName.h"
 #endif
-namespace {
-using namespace AnomaliaZPrigimaliaElevenWorlds;
-EWorld ResolveRequested(const FString& Id) {
- if(Id==TEXT("YUDINAVIA"))return EWorld::Yudinavia;
- if(Id==TEXT("MOSCOVIE"))return EWorld::Moscovie;
- if(Id==TEXT("CORSIVIA"))return EWorld::Corsivia;
- if(Id==TEXT("BOT_SEVER"))return EWorld::BotSever;
- if(Id==TEXT("APOCALYPTIC_OUTBREAK"))return EWorld::ApocalypticOutbreak;
- if(Id==TEXT("MOROEDENACHTMERR"))return EWorld::Morodenachtmerr;
- if(Id==TEXT("NASDARAS"))return EWorld::Nasdaras;
- if(Id==TEXT("MOKUPUNAWAI"))return EWorld::Mokupunawai;
- if(Id==TEXT("FALC"))return EWorld::Falc;
- if(Id==TEXT("UNKNOWN_HORROR_X"))return EWorld::UnknownHorrorX;
- if(Id==TEXT("KONIGSBRUCK"))return EWorld::Konigsbruck;
- if(Id==TEXT("SKJAEROYAS"))return EWorld::Skjaeroyas;
- if(Id==TEXT("VALHALLA_EXTINCTION"))return EWorld::ValhallaExtinction;
- if(Id==TEXT("KIRYUMORI"))return EWorld::Kiryumori;
- if(Id==TEXT("ARANYAPURA"))return EWorld::Aranyapura;
- if(Id==TEXT("FROM"))return EWorld::From;
- if(Id==TEXT("MOONLIGHT_DIMENSION"))return EWorld::Moonlight;
- return EWorld::Invalid;
+namespace AnomaliaCatalogTerrain {
+using TerrainKind = AnomaliaZPrigimaliaElevenWorlds::EWorld;
+static TerrainKind ResolveRequested(const FString& Id) {
+ if(Id==TEXT("YUDINAVIA"))return TerrainKind::Yudinavia;
+ if(Id==TEXT("MOSCOVIE"))return TerrainKind::Moscovie;
+ if(Id==TEXT("CORSIVIA"))return TerrainKind::Corsivia;
+ if(Id==TEXT("BOT_SEVER"))return TerrainKind::BotSever;
+ if(Id==TEXT("APOCALYPTIC_OUTBREAK"))return TerrainKind::ApocalypticOutbreak;
+ if(Id==TEXT("MOROEDENACHTMERR"))return TerrainKind::Morodenachtmerr;
+ if(Id==TEXT("NASDARAS"))return TerrainKind::Nasdaras;
+ if(Id==TEXT("MOKUPUNAWAI"))return TerrainKind::Mokupunawai;
+ if(Id==TEXT("FALC"))return TerrainKind::Falc;
+ if(Id==TEXT("UNKNOWN_HORROR_X"))return TerrainKind::UnknownHorrorX;
+ if(Id==TEXT("KONIGSBRUCK"))return TerrainKind::Konigsbruck;
+ if(Id==TEXT("SKJAEROYAS"))return TerrainKind::Skjaeroyas;
+ if(Id==TEXT("VALHALLA_EXTINCTION"))return TerrainKind::ValhallaExtinction;
+ if(Id==TEXT("KIRYUMORI"))return TerrainKind::Kiryumori;
+ if(Id==TEXT("ARANYAPURA"))return TerrainKind::Aranyapura;
+ if(Id==TEXT("FROM"))return TerrainKind::From;
+ if(Id==TEXT("MOONLIGHT_DIMENSION"))return TerrainKind::Moonlight;
+ return TerrainKind::Invalid;
 }
 #if WITH_EDITOR
 template <typename Sampler>
@@ -43,7 +43,7 @@ AActor* ImportWorldLandscape(const FString& Package, int32 Width, int32 Height, 
  const double HalfWidth=double(Width)/2.,HalfHeight=double(Height)/2.;
  TArray<uint16> Samples;Samples.SetNumUninitialized(Size*Size);
  for(int32 Y=0;Y<Size;++Y)for(int32 X=0;X<Size;++X)
-  Samples[Y*Size+X]=Encode(SampleHeight(-HalfWidth+double(Width)*X/(Size-1),HalfHeight-double(Height)*Y/(Size-1)));
+  Samples[Y*Size+X]=AnomaliaZPrigimaliaElevenWorlds::Encode(SampleHeight(-HalfWidth+double(Width)*X/(Size-1),HalfHeight-double(Height)*Y/(Size-1)));
  ALandscape* Land=World->SpawnActor<ALandscape>();
  if(!Land)return nullptr;
  Land->SetActorLabel(FPackageName::GetShortName(Package)+TEXT("_Landscape"));
@@ -65,17 +65,18 @@ AActor* ImportWorldLandscape(const FString& Package, int32 Width, int32 Height, 
 }
 double UAnomaliaZPrigimaliaElevenWorldLibrary::NamedWorldHeight(const FString& Id,double East,double North)
 {
- return AnomaliaZPrigimaliaElevenWorlds::Height(ResolveRequested(Id),East,North);
+ return AnomaliaZPrigimaliaElevenWorlds::Height(AnomaliaCatalogTerrain::ResolveRequested(Id),East,North);
 }
 
 AActor* UAnomaliaZPrigimaliaElevenWorldLibrary::CreateNamedWorldLandscape(const FString& Id)
 {
 #if WITH_EDITOR
- using namespace AnomaliaZPrigimaliaElevenWorlds;
- const EWorld Kind=ResolveRequested(Id);
- const int32 Width=WidthMeters(Kind),Height=HeightMeters(Kind),Size=Resolution(Kind);
+ const auto Kind=AnomaliaCatalogTerrain::ResolveRequested(Id);
+ const int32 Width=AnomaliaZPrigimaliaElevenWorlds::WidthMeters(Kind);
+ const int32 Height=AnomaliaZPrigimaliaElevenWorlds::HeightMeters(Kind);
+ const int32 Size=AnomaliaZPrigimaliaElevenWorlds::Resolution(Kind);
  if(Width<=0||Height<=0||Size<=1)return nullptr;
- return ImportWorldLandscape(TEXT("/Game/Maps/PRIGIMALIA_")+Id,Width,Height,Size,
+ return AnomaliaCatalogTerrain::ImportWorldLandscape(TEXT("/Game/Maps/PRIGIMALIA_")+Id,Width,Height,Size,
      [Kind](double East,double North) { return AnomaliaZPrigimaliaElevenWorlds::Height(Kind,East,North); });
 #else
  return nullptr;
@@ -84,8 +85,8 @@ AActor* UAnomaliaZPrigimaliaElevenWorldLibrary::CreateNamedWorldLandscape(const 
 
 double UAnomaliaZPrigimaliaElevenWorldLibrary::CatalogWorldHeight(int32 Seed,double East,double North)
 {
- using namespace AnomaliaZPrigimaliaElevenWorlds;
- return 125.+47.*Fractal(East,North,Seed)+29.*ValueNoise(East,North,4200.,Seed+101);
+ return 125.+47.*AnomaliaZPrigimaliaElevenWorlds::Fractal(East,North,Seed)
+            +29.*AnomaliaZPrigimaliaElevenWorlds::ValueNoise(East,North,4200.,Seed+101);
 }
 
 AActor* UAnomaliaZPrigimaliaElevenWorldLibrary::CreateCatalogWorldLandscape(
@@ -96,7 +97,7 @@ AActor* UAnomaliaZPrigimaliaElevenWorldLibrary::CreateCatalogWorldLandscape(
     Width<1000||Width>100000||Height<1000||Height>100000||Seed<0||Seed>1000000)
      return nullptr;
  const int32 Size=(int64(Width)*Height>=400000000) ? 2017 : 1009;
- return ImportWorldLandscape(Package,Width,Height,Size,
+ return AnomaliaCatalogTerrain::ImportWorldLandscape(Package,Width,Height,Size,
      [Seed](double East,double North) { return CatalogWorldHeight(Seed,East,North); });
 #else
  return nullptr;
