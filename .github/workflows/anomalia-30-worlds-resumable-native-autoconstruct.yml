@@ -122,7 +122,10 @@ jobs:
           & $python -B scripts/world_auto_construct/stage_native_catalog_sources.py
           if ($LASTEXITCODE -ne 0) { throw 'The local addon could not be staged' }
           $build = Join-Path $engine 'Build\BatchFiles\Build.bat'
-          & $build AnomaliaPrimevalEditor Win64 Development (Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'AnomaliaPrimeval.uproject') -WaitMutex -MaxParallelActions=2
+          $project = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'AnomaliaPrimeval.uproject'
+          $log = Join-Path $env:ANOMALIA_CATALOG_RUN_DIR 'unreal-build.log'
+          # On this workstation UE 5.8 UBA returned bare cl.exe invocations (D8003).
+          & $build AnomaliaPrimevalEditor Win64 Development $project -WaitMutex -MaxParallelActions=2 -NoUBA -UBANoDetour -NoUBTMakefiles "-Log=$log"
           if ($LASTEXITCODE -ne 0) { throw 'Native catalog terrain compilation failed' }
       - name: Generate and reopen catalog worlds
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
@@ -136,5 +139,7 @@ jobs:
         if: always() && env.ANOMALIA_CATALOG_RUN_DIR != ''
         with:
           name: anomalia-native-catalog-reports
-          path: ${{ env.ANOMALIA_CATALOG_RUN_DIR }}/*.json
+          path: |
+            ${{ env.ANOMALIA_CATALOG_RUN_DIR }}/*.json
+            ${{ env.ANOMALIA_CATALOG_RUN_DIR }}/unreal-build.log
           if-no-files-found: warn
