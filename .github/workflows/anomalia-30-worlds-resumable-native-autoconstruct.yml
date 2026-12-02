@@ -124,9 +124,46 @@ jobs:
           $build = Join-Path $engine 'Build\BatchFiles\Build.bat'
           $project = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'AnomaliaPrimeval.uproject'
           $log = Join-Path $env:ANOMALIA_CATALOG_RUN_DIR 'unreal-build.log'
-          # On this workstation UE 5.8 UBA returned bare cl.exe invocations (D8003).
-          & $build AnomaliaPrimevalEditor Win64 Development $project -WaitMutex -MaxParallelActions=2 -NoUBA -UBANoDetour -NoUBTMakefiles "-Log=$log"
-          if ($LASTEXITCODE -ne 0) { throw 'Native catalog terrain compilation failed' }
+          # Apply only to this build, and preserve local Unreal Build Tool settings.
+          $config = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'Saved\UnrealBuildTool\BuildConfiguration.xml'
+          New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
+          $original = if (Test-Path -LiteralPath $config) { [Convert]::ToBase64String([IO.File]::ReadAllBytes($config)) } else { $null }
+          if ($original) {
+            [xml]$settings = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($original)).TrimStart([char]0xFEFF)
+          } else {
+            [xml]$settings = '<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration" />'
+          }
+          $root = $settings.DocumentElement
+          $section = $root['BuildConfiguration']
+          if (!$section) {
+            $section = $settings.CreateElement('BuildConfiguration', $root.NamespaceURI)
+            [void]$root.AppendChild($section)
+          }
+          foreach ($setting in 'bAllowUBAExecutor','bAllowUBALocalExecutor','bUseAdaptiveUnityBuild') {
+            $node = $section[$setting]
+            if (!$node) {
+              $node = $settings.CreateElement($setting, $root.NamespaceURI)
+              [void]$section.AppendChild($node)
+            }
+            $node.InnerText = 'false'
+          }
+          $settings.Save($config)
+          try {
+            Remove-Item Env:CL, Env:_CL_ -ErrorAction SilentlyContinue
+            & $build AnomaliaPrimevalEditor Win64 Development $project -WaitMutex -MaxParallelActions=1 -NoUBA -NoUBALocal -UBANoDetour -NoUBTMakefiles "-Log=$log"
+            if ($LASTEXITCODE -ne 0) {
+              $intermediate = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'Intermediate\Build'
+              Get-ChildItem -LiteralPath $intermediate -Recurse -Filter '*.rsp' -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match '\.cpp\.' } | Select-Object -First 8 | ForEach-Object {
+                  $contents = Get-Content -LiteralPath $_.FullName -Raw
+                  Write-Host ('Compile response file: {0}; {1} bytes; contains C++ source argument={2}' -f $_.Name, $_.Length, ($contents -match '(?im)\.cpp["\s]*$'))
+                }
+              throw 'Native catalog terrain compilation failed'
+            }
+          } finally {
+            if ($original) { [IO.File]::WriteAllBytes($config, [Convert]::FromBase64String($original)) }
+            else { Remove-Item -LiteralPath $config -Force }
+          }
       - name: Generate and reopen catalog worlds
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
