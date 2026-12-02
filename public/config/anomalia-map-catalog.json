@@ -979,7 +979,30 @@
           "warning": "Les chiens au loin se taisent et la brume se fige avant une apparition."
         },
         "expeditionLoop": "Comparer les traces, les lettres retrouvées et les témoignages pour comprendre les disparitions de la vallée. Les phénomènes varient selon le lieu et la phase de la lune.",
-        "designStatus": "planned-not-implemented"
+        "designStatus": "planned-not-implemented",
+        "zombies": {
+          "status": "planned-not-implemented",
+          "day": {
+            "density": "low",
+            "locations": [
+              "bergerie abandonnée",
+              "vieille cabane de carrier",
+              "maison du passeur"
+            ],
+            "behavior": "Infectés isolés qui rôdent près des bâtiments et réagissent au bruit."
+          },
+          "night": {
+            "density": "increased",
+            "locations": [
+              "vieux cimetière",
+              "abords de la chapelle",
+              "galerie de la carrière",
+              "rive du Lac-Miroir"
+            ],
+            "behavior": "Petits groupes sur les sentiers et autour des sites d’enquête."
+          },
+          "eclipse": "La brume réduit la visibilité. Les zombies restent des ennemis physiques, tandis que les apparitions continuent de signaler des indices."
+        }
       }
     }
   ],
