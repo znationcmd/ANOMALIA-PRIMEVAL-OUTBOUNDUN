@@ -937,24 +937,48 @@
       "serverSelectable": false,
       "validation": "concept-and-layout-planned",
       "saveNamespace": "moonlight-dimension-v1",
-      "terrainBiome": "lunar-ruins-basalt-valley-silver-woods",
-      "targetLocalities": 8,
-      "settlementPlacementStatus": "native-world-pending",
+      "terrainBiome": "lunar-basalt-salt-glass-canyons",
+      "targetLocalities": 0,
+      "settlementPlacementStatus": "no-settlements-exploration-landmarks-planned",
       "catalogueClass": "future-planned-or-in-development",
       "moonlightLayout": {
-        "hub": "Le Phare Sélène",
+        "genre": "exploration et orientation",
         "regions": [
-          "Forêt d’Argent",
-          "Lac-Miroir",
-          "Failles de Basalte",
-          "Observatoire des Ombres"
+          {
+            "name": "Désert de Verre",
+            "sites": [
+              "Champs de cristaux",
+              "Mer de sel noir"
+            ]
+          },
+          {
+            "name": "Failles de Basalte",
+            "sites": [
+              "Pont de pierre fendu",
+              "Gorge des échos"
+            ]
+          },
+          {
+            "name": "Cratères Sélène",
+            "sites": [
+              "Observatoire ruiné",
+              "Relais d’antenne"
+            ]
+          },
+          {
+            "name": "Lac-Miroir",
+            "sites": [
+              "Quai minéral",
+              "Galerie noyée"
+            ]
+          }
         ],
         "worldCycle": {
-          "moonlight": "Les balises indiquent les routes stables et les passages de retour au Phare.",
-          "eclipse": "Des passages de traverse s’ouvrent vers les ruines enfouies. Les routes principales restent accessibles.",
-          "warning": "Les balises clignotent avant chaque éclipse."
+          "moonlight": "Les reflets révèlent les repères et les chemins principaux.",
+          "eclipse": "Les ponts de lumière donnent temporairement accès à des plateformes et à des galeries enfouies.",
+          "warning": "Les cristaux changent de couleur avant l’ouverture des passages."
         },
-        "expeditionLoop": "Explorer pendant une éclipse, rapporter les fragments au Phare et réactiver les balises pour révéler d’autres secteurs.",
+        "expeditionLoop": "Repérer les passages, explorer les galeries au bon moment et rapporter les fragments à n’importe quel relais activé pour compléter une carte du réseau.",
         "designStatus": "planned-not-implemented"
       }
     }
