@@ -928,7 +928,7 @@
     },
     {
       "id": "moonlight-dimension-v1",
-      "displayName": "MOONLIGHT DIMENSION",
+      "displayName": "MOONLIGHT",
       "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_MOONLIGHT_DIMENSION",
       "widthKm": 15,
       "heightKm": 15,
