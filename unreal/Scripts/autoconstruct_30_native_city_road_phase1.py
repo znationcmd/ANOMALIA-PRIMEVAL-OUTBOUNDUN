@@ -202,7 +202,7 @@ def city_sample_meshes(levels, actors):
                 meshes[category][mesh.get_path_name()]=(mesh,bounds)
     return meshes
 try:
-    if ROOT!=Path(r"D:\ANOMALIA\unreal").resolve():raise RuntimeError("Wrong original game project root")
+    if ROOT!=Path(os.environ.get("ANOMALIA_CATALOG_PROJECT_ROOT",r"D:\ANOMALIA\unreal")).resolve():raise RuntimeError("Wrong original game project root")
     if not MASTER.is_file():raise RuntimeError("Catalog master plan missing")
     if not ID or not OUT or MAX_SITES not in (1,2,3,4) or not 16<=MAX_ACTORS<=400:
         raise RuntimeError("Invalid explicit map ID / output / safe batch limits")

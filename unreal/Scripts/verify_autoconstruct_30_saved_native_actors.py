@@ -9,7 +9,7 @@ IDENT=os.environ["ANOMALIA_AUTO30_MAP_ID"]
 r={"state":"FAILED","package":PKG,"mapId":IDENT,"actualNativeRoadsPersisted":0,
     "actualNativeBuildingsPersisted":0,"sourceLevelChanged":False,"gameplayTested":False}
 try:
-    if ROOT!=Path(r"D:\ANOMALIA\unreal").resolve():
+    if ROOT!=Path(os.environ.get("ANOMALIA_CATALOG_PROJECT_ROOT",r"D:\ANOMALIA\unreal")).resolve():
         raise RuntimeError("Original Unreal project not loaded")
     if not PKG.startswith("/Game/Maps/"):
         raise RuntimeError("Unexpected World Partition map")

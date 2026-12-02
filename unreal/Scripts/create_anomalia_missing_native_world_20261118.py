@@ -1,6 +1,6 @@
 r"""Create ONE missing Unreal World Partition .umap with a real native landscape.
 
-Runs only in the original D:\ANOMALIA\unreal UE 5.8 editor, never overwrites
+Runs only in the selected ANOMALIA UE 5.8 project, never overwrites
 a .umap, never edits another world, never substitutes placeholders for houses.
 Reports the saved Landscape and collision. Requires the native landscape module.
 """
@@ -12,7 +12,7 @@ IDENT=os.environ.get("ANOMALIA_NEW_NATIVE_MAP_ID","").strip()
 MANIFEST=Path(os.environ.get("ANOMALIA_ELEVEN_MAP_MANIFEST",""))
 REPORT=Path(os.environ.get("ANOMALIA_NATIVE_MAP_REPORT",""))
 ROOT=Path(unreal.Paths.project_dir()).resolve()
-EXPECTED=Path(r"D:\ANOMALIA\unreal").resolve()
+EXPECTED=Path(os.environ.get("ANOMALIA_CATALOG_PROJECT_ROOT",r"D:\ANOMALIA\unreal")).resolve()
 result={"identifier":IDENT,"state":"FAILED","originalMapsModified":False,
         "actualLandscapeSaved":False,"completeHousesBuilt":False,
         "settlementsPopulated":False,"waterBodiesInstalled":False,
@@ -21,7 +21,7 @@ result={"identifier":IDENT,"state":"FAILED","originalMapsModified":False,
 try:
  if not IDENT or not REPORT or not MANIFEST.is_file():
     raise RuntimeError("Required map ID, manifest, or report destination unavailable")
- if ROOT!=EXPECTED:raise RuntimeError("Wrong Unreal project: original D project required")
+ if ROOT!=EXPECTED:raise RuntimeError("Wrong Unreal project: selected source project required")
  if not (ROOT/"Content/Maps/ANOMALIA_Archipelago_v2.umap").is_file():
     raise RuntimeError("Original SKARVIK map missing: do not touch project")
  manifest=json.loads(MANIFEST.read_text(encoding="utf-8-sig"))

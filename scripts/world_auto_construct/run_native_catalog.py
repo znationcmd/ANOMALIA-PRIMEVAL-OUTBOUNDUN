@@ -9,7 +9,7 @@ from pathlib import Path
 from plan_all_30 import build_catalog_plan
 
 REPO = Path(__file__).resolve().parents[2]
-ROOT = Path("D:/ANOMALIA/unreal")
+ROOT = Path(os.environ["ANOMALIA_CATALOG_PROJECT_ROOT"]).resolve()
 ENGINE = Path("C:/Program Files/Epic Games/UE_5.8/Engine")
 SCRIPTS = REPO / "unreal/Scripts"
 
@@ -81,6 +81,8 @@ def build_world(out, master, manifest, world, profiles):
 
 
 def main():
+    if ROOT.drive.upper() != "E:" or not (ROOT / "AnomaliaPrimeval.uproject").is_file():
+        raise RuntimeError("The catalog job requires a verified project on E:")
     out = Path(os.environ["ANOMALIA_CATALOG_RUN_DIR"])
     catalog = json.loads((REPO / "public/config/anomalia-map-catalog.json").read_text(encoding="utf-8-sig"))
     recovery = ROOT / "Content/Maps/PRIGIMALIA_KOLCHIEM_ORIGINS_FULL.umap"
@@ -113,8 +115,8 @@ def main():
     for world in plan["maps"]:
         row = {"id": world["id"], "package": world["worldPackage"]}
         summary["maps"].append(row)
-        if shutil.disk_usage("D:/").free < 10 * 1024**3 or shutil.disk_usage("C:/").free < 5 * 1024**3:
-            row.update(state="BLOCKED", reason="Insufficient remaining disk space on C: or D:")
+        if shutil.disk_usage(ROOT).free < 10 * 1024**3 or shutil.disk_usage("C:/").free < 5 * 1024**3:
+            row.update(state="BLOCKED", reason="Insufficient remaining disk space on C: or the project volume")
         else:
             try:
                 row["state"], row["terrainCreated"] = build_world(out, master, manifest, world, profile_by_package)

@@ -42,19 +42,67 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
-          $root = 'D:\ANOMALIA\unreal'
-          $project = Join-Path $root 'AnomaliaPrimeval.uproject'
           $editor = 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
-          if (!(Test-Path -LiteralPath $project) -or !(Test-Path -LiteralPath $editor)) { throw 'Original ANOMALIA project or UE 5.8 unavailable' }
+          if (!(Test-Path -LiteralPath $editor -PathType Leaf)) { throw 'UE 5.8 unavailable' }
+          $volume = Get-Volume -DriveLetter E -ErrorAction Stop
+          $volume | Select-Object DriveLetter,FileSystem,HealthStatus,OperationalStatus,SizeRemaining | Format-List
+          $candidates = @(
+            'E:\ANOMALIAZ\Catalog\unreal',
+            'E:\ANOMALIA\unreal',
+            'E:\ANOMALIAZ\unreal',
+            'E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\unreal'
+          )
+          $required = @('AnomaliaPrimeval.uproject', 'Content\Maps\ANOMALIA_Archipelago_v2.umap', 'Content\Maps\ANOMALIA_Inhabited_v2.umap', 'Content\Map\Big_City_LVL.umap', 'Source\AnomaliaPrimeval\World')
+          function Test-Project($path) {
+            foreach ($item in $required) {
+              if (!(Test-Path -LiteralPath (Join-Path $path $item))) { return $false }
+            }
+            return $true
+          }
+          $root = $null
+          foreach ($candidate in $candidates) {
+            $complete = Test-Project $candidate
+            Write-Host ('E_PROJECT_INPUTS ' + $candidate + ' complete=' + $complete)
+            if ($complete -and !$root) { $root = $candidate }
+          }
+          $dirty = & fsutil.exe dirty query E: 2>&1
+          $dirtyExit = $LASTEXITCODE
+          $dirty | Write-Host
+          if ($dirtyExit -ne 0 -or $volume.FileSystem -ne 'NTFS' -or
+              $volume.HealthStatus -ne 'Healthy' -or @($volume.OperationalStatus) -notcontains 'OK') {
+            throw 'Windows reports that E: requires repair or its NTFS status cannot be verified. No project writes were made.'
+          }
           $c = [IO.DriveInfo]::new('C').AvailableFreeSpace / 1GB
-          $d = [IO.DriveInfo]::new('D').AvailableFreeSpace / 1GB
-          Write-Host ('Free space C: {0:N2} GiB, D: {1:N2} GiB' -f $c, $d)
-          if ($c -lt 7 -or $d -lt 13) { throw 'Insufficient space to start the Unreal catalog batch (C: 7 GiB, D: 13 GiB)' }
+          $e = [IO.DriveInfo]::new('E').AvailableFreeSpace / 1GB
+          Write-Host ('Free space C: {0:N2} GiB, E: {1:N2} GiB' -f $c, $e)
+          if ($c -lt 7 -or $e -lt 13) { throw 'Insufficient space to start the Unreal catalog batch (C: 7 GiB, E: 13 GiB)' }
           $busy = @(Get-Process -Name UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,ShaderCompileWorker,AnomaliaPrimeval -ErrorAction SilentlyContinue)
           if ($busy.Count) { throw 'Another Unreal session is active' }
+          if (!$root) {
+            $source = 'D:\ANOMALIA\unreal'
+            if (!(Test-Project $source)) { throw 'The Unreal project with both principal maps and City Sample is unavailable' }
+            $root = 'E:\ANOMALIAZ\Catalog\unreal'
+            $parent = Split-Path -Parent $root
+            New-Item -ItemType Directory -Force -Path $parent | Out-Null
+            & robocopy.exe $source $root /E /XJ /R:1 /W:1 /MT:4 /COPY:DAT /DCOPY:DAT /Z /NP /XD Saved Intermediate DerivedDataCache .git .vs /XF *.tmp *.log ("/LOG:" + (Join-Path $parent 'project-copy.log'))
+            $copyResult = $LASTEXITCODE
+            if ($copyResult -ge 8 -or !(Test-Project $root)) { throw 'Could not verify the Unreal project copy on E:' }
+          }
+          $python = 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\ThirdParty\Python3\Win64\python.exe'
+          & $python -B -c "import pathlib,sys; p=pathlib.Path(sys.argv[1]).resolve(); sys.exit(0 if p.drive.upper()=='E:' and all((p/x).resolve().is_relative_to(p) for x in ('Content','Content/Maps','Content/Map','Content/__ExternalActors__','Content/__ExternalObjects__','Source','Saved','Intermediate','Binaries','DerivedDataCache','Plugins')) else 1)" $root
+          if ($LASTEXITCODE -ne 0) { throw 'The project on E: contains redirected directories' }
+          Write-Host ('ANOMALIA_CATALOG_PROJECT=' + $root)
           $out = Join-Path $root ('Saved\AutoConstructCatalog\' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
-          New-Item -ItemType Directory -Path $out | Out-Null
-          "ANOMALIA_CATALOG_RUN_DIR=$out" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $temp = Join-Path $root 'Saved\CatalogTemp'
+          $cache = Join-Path $root 'DerivedDataCache'
+          New-Item -ItemType Directory -Force -Path $out,$temp,$cache | Out-Null
+          @(
+            "ANOMALIA_CATALOG_PROJECT_ROOT=$root",
+            "ANOMALIA_CATALOG_RUN_DIR=$out",
+            "TEMP=$temp",
+            "TMP=$temp",
+            "UE-LocalDataCachePath=$cache"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - uses: actions/checkout@v4
         with:
           path: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
@@ -74,7 +122,7 @@ jobs:
           & $python -B scripts/world_auto_construct/stage_native_catalog_sources.py
           if ($LASTEXITCODE -ne 0) { throw 'The local addon could not be staged' }
           $build = Join-Path $engine 'Build\BatchFiles\Build.bat'
-          & $build AnomaliaPrimevalEditor Win64 Development 'D:\ANOMALIA\unreal\AnomaliaPrimeval.uproject' -WaitMutex -MaxParallelActions=2
+          & $build AnomaliaPrimevalEditor Win64 Development (Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'AnomaliaPrimeval.uproject') -WaitMutex -MaxParallelActions=2
           if ($LASTEXITCODE -ne 0) { throw 'Native catalog terrain compilation failed' }
       - name: Generate and reopen catalog worlds
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}

@@ -28,7 +28,10 @@ LEGACY["Library.h"] = hashlib.sha256(LEGACY_HEADER.encode()).hexdigest()
 def main():
     repo = Path(__file__).resolve().parents[2]
     source = repo / "unreal/Source/AnomaliaZPrigimalia/World"
-    destination = Path("D:/ANOMALIA/unreal/Source/AnomaliaPrimeval/World")
+    project = Path(os.environ["ANOMALIA_CATALOG_PROJECT_ROOT"]).resolve()
+    destination = (project / "Source/AnomaliaPrimeval/World").resolve()
+    if project.drive.upper() != "E:" or not destination.is_relative_to(project):
+        raise RuntimeError("The catalog addon must be staged inside the project on E:")
     if not destination.is_dir():
         raise RuntimeError("Original Unreal module source unavailable")
     backup = Path(os.environ["ANOMALIA_CATALOG_RUN_DIR"]) / "source-before"
