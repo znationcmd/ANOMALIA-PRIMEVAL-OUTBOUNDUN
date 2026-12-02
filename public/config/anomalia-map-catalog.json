@@ -937,48 +937,48 @@
       "serverSelectable": false,
       "validation": "concept-and-layout-planned",
       "saveNamespace": "moonlight-dimension-v1",
-      "terrainBiome": "lunar-basalt-salt-glass-canyons",
+      "terrainBiome": "haunted-rural-moorland-quarries-and-lake",
       "targetLocalities": 0,
       "settlementPlacementStatus": "no-settlements-exploration-landmarks-planned",
       "catalogueClass": "future-planned-or-in-development",
       "moonlightLayout": {
-        "genre": "exploration et orientation",
+        "genre": "enquête paranormale en milieu rural",
         "regions": [
           {
-            "name": "Désert de Verre",
+            "name": "La Lande Blanche",
             "sites": [
-              "Champs de cristaux",
-              "Mer de sel noir"
+              "Cercle de pierres",
+              "Bergerie abandonnée"
             ]
           },
           {
-            "name": "Failles de Basalte",
+            "name": "Les Carrières Muettes",
             "sites": [
-              "Pont de pierre fendu",
-              "Gorge des échos"
+              "Galerie murée",
+              "Vieille cabane de carrier"
             ]
           },
           {
-            "name": "Cratères Sélène",
+            "name": "La Butte des Absents",
             "sites": [
-              "Observatoire ruiné",
-              "Relais d’antenne"
+              "Chapelle en ruine",
+              "Vieux cimetière"
             ]
           },
           {
-            "name": "Lac-Miroir",
+            "name": "Le Lac-Miroir",
             "sites": [
-              "Quai minéral",
-              "Galerie noyée"
+              "Embarcadère noyé",
+              "Maison du passeur"
             ]
           }
         ],
         "worldCycle": {
-          "moonlight": "Les reflets révèlent les repères et les chemins principaux.",
-          "eclipse": "Les ponts de lumière donnent temporairement accès à des plateformes et à des galeries enfouies.",
-          "warning": "Les cristaux changent de couleur avant l’ouverture des passages."
+          "moonlight": "La brume se lève et des silhouettes apparaissent dans le reflet du lac.",
+          "eclipse": "Des bruits de pas et des voix guident vers des traces qui ne sont visibles que quelques minutes.",
+          "warning": "Les chiens au loin se taisent et la brume se fige avant une apparition."
         },
-        "expeditionLoop": "Repérer les passages, explorer les galeries au bon moment et rapporter les fragments à n’importe quel relais activé pour compléter une carte du réseau.",
+        "expeditionLoop": "Comparer les traces, les lettres retrouvées et les témoignages pour comprendre les disparitions de la vallée. Les phénomènes varient selon le lieu et la phase de la lune.",
         "designStatus": "planned-not-implemented"
       }
     }
