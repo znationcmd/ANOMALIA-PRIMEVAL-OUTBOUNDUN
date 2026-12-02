@@ -78,7 +78,9 @@ UAnomaliaZPrigimaliaSessionWidget* UAnomaliaZPrigimaliaSessionWidget::Open(APlay
     UGameplayStatics::SetGamePaused(PC,true);
     FInputModeUIOnly Mode; Mode.SetWidgetToFocus(Menu->TakeWidget()); Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
     PC->SetInputMode(Mode); PC->bShowMouseCursor=true;
-    if(Menu->PlayButton) Menu->PlayButton->SetUserFocus(PC);
+    if(Menu->ApprovedIntroContinueButton && Menu->ApprovedIntroContinueButton->GetVisibility()==ESlateVisibility::Visible)
+        Menu->ApprovedIntroContinueButton->SetUserFocus(PC);
+    else if(Menu->PlayButton) Menu->PlayButton->SetUserFocus(PC);
     return Menu;
 }
 TSharedRef<SWidget> UAnomaliaZPrigimaliaSessionWidget::RebuildWidget()
@@ -98,7 +100,15 @@ void UAnomaliaZPrigimaliaSessionWidget::NativeConstruct()
     bStartupIntro=false;
     if(StartupArtworkFrame) StartupArtworkFrame->SetVisibility(ESlateVisibility::Collapsed);
     if(MenuArtwork) MenuArtwork->SetVisibility(ESlateVisibility::Collapsed);
-    if(NavigationFrame) NavigationFrame->SetVisibility(ESlateVisibility::Visible);
+    const FString IntroFilename=FPaths::ProjectContentDir()/TEXT("Movies/ANOMALIAZ-Generique-apres-clic.mp4");
+    const bool bAwaitContinue=bMainMenu && ApprovedIntroContinueButton && IFileManager::Get().FileExists(*IntroFilename);
+    if(bAwaitContinue)
+    {
+        if(StartupArtworkFrame) StartupArtworkFrame->SetVisibility(ESlateVisibility::Visible);
+        if(MenuArtwork) MenuArtwork->SetVisibility(ESlateVisibility::HitTestInvisible);
+        ApprovedIntroContinueButton->SetVisibility(ESlateVisibility::Visible);
+    }
+    if(NavigationFrame) NavigationFrame->SetVisibility(bAwaitContinue?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
     auto* PC=GetOwningPlayer();
     if(bMainMenu && PC && GetWorld() && GetWorld()->GetMapName().EndsWith(TEXT("ANOMALIA_Playable_v1")) && Cast<AAnomaliaZPrigimaliaSurvivor>(PC->GetPawn()))
     {
@@ -589,7 +599,7 @@ void UAnomaliaZPrigimaliaSessionWidget::BuildServerBrowser(UCanvasPanel* Canvas)
     auto* SoloText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
     SoloText->SetText(FText::FromString(TEXT("CONTINUER EN SOLO")));
     SoloText->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-    Solo->SetContent(SoloText); Solo->OnClicked.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::PlayApprovedIntro);
+    Solo->SetContent(SoloText); Solo->OnClicked.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::ResumeLocalSession);
     FilterRows->AddChildToVerticalBox(Solo)->SetPadding(FMargin(5,14));
     ServerBrowserFrame->SetVisibility(ESlateVisibility::Collapsed);
 }
@@ -652,6 +662,21 @@ void UAnomaliaZPrigimaliaSessionWidget::BuildLayout()
     if(!WidgetTree || WidgetTree->RootWidget) return;
     auto* Safe=WidgetTree->ConstructWidget<USafeZone>(USafeZone::StaticClass()); WidgetTree->RootWidget=Safe;
     auto* Canvas=WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass()); Safe->SetContent(Canvas);
+    if(bMainMenu)
+    {
+        ApprovedIntroContinueButton=WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(),TEXT("ApprovedIntroContinue"));
+        auto* Label=WidgetTree->ConstructWidget<UTextBlock>();
+        Label->SetText(FText::FromString(TEXT("CONTINUER")));
+        Label->SetJustification(ETextJustify::Center);
+        ApprovedIntroContinueButton->SetContent(Label);
+        ApprovedIntroContinueButton->OnClicked.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::PlayApprovedIntro);
+        ApprovedIntroContinueButton->SetVisibility(ESlateVisibility::Collapsed);
+        auto* ContinueSlot=Canvas->AddChildToCanvas(ApprovedIntroContinueButton);
+        ContinueSlot->SetAnchors(FAnchors(.5f,.84f));
+        ContinueSlot->SetAlignment(FVector2D(.5,.5));
+        ContinueSlot->SetSize(FVector2D(285.0,56.0));
+        ContinueSlot->SetZOrder(900);
+    }
     if(bMainMenu)
     {
         // Dedicated transient startup poster. T_MenuBackdrop remains available
@@ -1438,14 +1463,15 @@ void UAnomaliaZPrigimaliaSessionWidget::Play()
 }
 void UAnomaliaZPrigimaliaSessionWidget::PlayApprovedIntro()
 {
-    if(ApprovedIntroPlayer) return;
+    if(!bMainMenu || ApprovedIntroPlayer) return;
+    if(ApprovedIntroContinueButton) ApprovedIntroContinueButton->SetVisibility(ESlateVisibility::Collapsed);
     const FString Filename=FPaths::ProjectContentDir()/TEXT("Movies/ANOMALIAZ-Generique-apres-clic.mp4");
     auto* Safe=Cast<USafeZone>(WidgetTree->RootWidget);
     auto* Canvas=Safe?Cast<UCanvasPanel>(Safe->GetContent()):nullptr;
     auto* PC=GetOwningPlayer();
     if(!Canvas || !PC || !IFileManager::Get().FileExists(*Filename))
     {
-        ResumeLocalSession();
+        CompleteApprovedIntro();
         return;
     }
 
@@ -1509,7 +1535,8 @@ void UAnomaliaZPrigimaliaSessionWidget::ApprovedIntroFailed(FString)
 void UAnomaliaZPrigimaliaSessionWidget::CompleteApprovedIntro()
 {
     ClearApprovedIntro();
-    ResumeLocalSession();
+    FinishIntro();
+    if(PlayButton && GetOwningPlayer()) PlayButton->SetUserFocus(GetOwningPlayer());
 }
 
 void UAnomaliaZPrigimaliaSessionWidget::ResumeLocalSession()

@@ -89,6 +89,7 @@ private:
     UFUNCTION() void PlayApprovedIntro();
     UFUNCTION() void CompleteApprovedIntro();
     UFUNCTION() void ApprovedIntroFailed(FString Url);
+    UPROPERTY() TObjectPtr<UButton> ApprovedIntroContinueButton;
     UPROPERTY() TObjectPtr<UImage> ApprovedIntroFrame;
     UPROPERTY() TObjectPtr<UMediaPlayer> ApprovedIntroPlayer;
     UPROPERTY() TObjectPtr<UMediaTexture> ApprovedIntroTexture;
