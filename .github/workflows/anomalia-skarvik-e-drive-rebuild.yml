@@ -40,7 +40,7 @@ jobs:
           Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
           if($e.Free -lt 60GB){throw 'Not enough E drive space for project copy and packaging'}
-          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}'
+          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1'
           if((Test-Path (Join-Path $root 'runtime-report.json')) -or @(Get-ChildItem -LiteralPath (Join-Path $root 'package') -ErrorAction SilentlyContinue).Count){throw 'Existing game package or runtime report found; refusing reuse'}
           $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
           New-Item -ItemType Directory -Force -Path $clone,$out,$tmp,$ddc|Out-Null
@@ -55,6 +55,7 @@ jobs:
             }
           }
           Write-Host 'E_COPY_PROBE_SHA256_OK=3'
+          Write-Host ('SKARVIK_RESUMING_COPY='+[bool](Test-Path -LiteralPath (Join-Path $root 'robocopy.log')))
           & robocopy.exe @rcargs
           $rc=$LASTEXITCODE
           Write-Host ('PROJECT_ROBOCOPY_EXIT='+$rc)
@@ -160,7 +161,7 @@ jobs:
         if: always()
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
-          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log'
+          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\robocopy.log'
           if(Test-Path -LiteralPath $log){
             Get-Content -LiteralPath $log -Tail 60
           } else {
@@ -171,9 +172,9 @@ jobs:
         with:
           name: anomalia-skarvik-e-drive-rebuild-report
           path: |
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\buildcookrun.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime-report.json
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stdout.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stderr.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\buildcookrun.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\runtime-report.json
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\runtime.stdout.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\runtime.stderr.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\robocopy.log
           if-no-files-found: warn
