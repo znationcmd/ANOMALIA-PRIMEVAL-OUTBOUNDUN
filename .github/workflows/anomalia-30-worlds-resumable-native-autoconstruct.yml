@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 330
     steps:
       - name: Check the ANOMALIA workstation
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
@@ -65,7 +65,7 @@ jobs:
             unreal/Scripts
             unreal/Source/AnomaliaZPrigimalia/World
       - name: Compile the catalog landscape API
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -77,7 +77,7 @@ jobs:
           & $build AnomaliaPrimevalEditor Win64 Development 'D:\ANOMALIA\unreal\AnomaliaPrimeval.uproject' -WaitMutex -MaxParallelActions=2
           if ($LASTEXITCODE -ne 0) { throw 'Native catalog terrain compilation failed' }
       - name: Generate and reopen catalog worlds
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           $ErrorActionPreference = 'Stop'
