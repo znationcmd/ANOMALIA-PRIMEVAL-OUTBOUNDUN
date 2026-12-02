@@ -34,6 +34,10 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/Paths.h"
+#include "FileMediaSource.h"
+#include "MediaPlayer.h"
+#include "MediaTexture.h"
+#include "MediaSoundComponent.h"
 #include "Misc/FileHelper.h"
 #include "JsonObjectConverter.h"
 #include "AnomaliaZPrigimaliaModResolver.h"
@@ -130,11 +134,17 @@ void UAnomaliaZPrigimaliaSessionWidget::NativeDestruct()
         if(auto* PC=GetOwningPlayer()) if(PreviousViewTarget.IsValid()) PC->SetViewTarget(PreviousViewTarget.Get());
         MenuCamera->Destroy(); MenuCamera=nullptr; PreviousViewTarget.Reset();
     }
+    ClearApprovedIntro();
     Super::NativeDestruct();
 }
 void UAnomaliaZPrigimaliaSessionWidget::NativeTick(const FGeometry& Geometry,float DeltaTime)
 {
     Super::NativeTick(Geometry,DeltaTime);
+    if(ApprovedIntroPlayer && FPlatformTime::Seconds()>=ApprovedIntroDeadline)
+    {
+        CompleteApprovedIntro();
+        return;
+    }
     if(bMainMenu && MenuCamera)
     {
         // The save may be restored one tick after the menu opens. Track the
@@ -579,7 +589,7 @@ void UAnomaliaZPrigimaliaSessionWidget::BuildServerBrowser(UCanvasPanel* Canvas)
     auto* SoloText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
     SoloText->SetText(FText::FromString(TEXT("CONTINUER EN SOLO")));
     SoloText->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-    Solo->SetContent(SoloText); Solo->OnClicked.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::ResumeLocalSession);
+    Solo->SetContent(SoloText); Solo->OnClicked.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::PlayApprovedIntro);
     FilterRows->AddChildToVerticalBox(Solo)->SetPadding(FMargin(5,14));
     ServerBrowserFrame->SetVisibility(ESlateVisibility::Collapsed);
 }
@@ -1426,6 +1436,82 @@ void UAnomaliaZPrigimaliaSessionWidget::Play()
     if(bMainMenu){ ShowServerBrowser();return; }
     ResumeLocalSession();
 }
+void UAnomaliaZPrigimaliaSessionWidget::PlayApprovedIntro()
+{
+    if(ApprovedIntroPlayer) return;
+    const FString Filename=FPaths::ProjectContentDir()/TEXT("Movies/ANOMALIAZ-Generique-apres-clic.mp4");
+    auto* Safe=Cast<USafeZone>(WidgetTree->RootWidget);
+    auto* Canvas=Safe?Cast<UCanvasPanel>(Safe->GetContent()):nullptr;
+    auto* PC=GetOwningPlayer();
+    if(!Canvas || !PC || !IFileManager::Get().FileExists(*Filename))
+    {
+        ResumeLocalSession();
+        return;
+    }
+
+    ApprovedIntroPlayer=NewObject<UMediaPlayer>(this);
+    ApprovedIntroPlayer->PlayOnOpen=true;
+    ApprovedIntroPlayer->SetLooping(false);
+    ApprovedIntroTexture=NewObject<UMediaTexture>(this);
+    ApprovedIntroTexture->SetMediaPlayer(ApprovedIntroPlayer);
+    ApprovedIntroTexture->UpdateResource();
+    ApprovedIntroSound=NewObject<UMediaSoundComponent>(PC);
+    ApprovedIntroSound->SetMediaPlayer(ApprovedIntroPlayer);
+    ApprovedIntroSound->RegisterComponent();
+    ApprovedIntroSound->Activate();
+
+    ApprovedIntroFrame=WidgetTree->ConstructWidget<UImage>();
+    FSlateBrush Brush;
+    Brush.SetResourceObject(ApprovedIntroTexture);
+    Brush.ImageSize=FVector2D(1280.0,720.0);
+    ApprovedIntroFrame->SetBrush(Brush);
+    auto* Slot=Canvas->AddChildToCanvas(ApprovedIntroFrame);
+    Slot->SetAnchors(FAnchors(0.f,0.f,1.f,1.f));
+    Slot->SetOffsets(FMargin(0.f));
+    Slot->SetZOrder(1000);
+    SetUserFocus(PC);
+
+    auto* Source=NewObject<UFileMediaSource>(ApprovedIntroPlayer);
+    Source->SetFilePath(TEXT("./Movies/ANOMALIAZ-Generique-apres-clic.mp4"));
+    ApprovedIntroDeadline=FPlatformTime::Seconds()+15.0;
+    ApprovedIntroPlayer->OnEndReached.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::CompleteApprovedIntro);
+    ApprovedIntroPlayer->OnMediaOpenFailed.AddDynamic(this,&UAnomaliaZPrigimaliaSessionWidget::ApprovedIntroFailed);
+    if(!ApprovedIntroPlayer->OpenSource(Source) && ApprovedIntroPlayer) CompleteApprovedIntro();
+}
+
+void UAnomaliaZPrigimaliaSessionWidget::ClearApprovedIntro()
+{
+    if(ApprovedIntroFrame)
+    {
+        ApprovedIntroFrame->RemoveFromParent();
+        ApprovedIntroFrame=nullptr;
+    }
+    if(ApprovedIntroSound)
+    {
+        ApprovedIntroSound->DestroyComponent();
+        ApprovedIntroSound=nullptr;
+    }
+    if(ApprovedIntroPlayer)
+    {
+        ApprovedIntroPlayer->OnEndReached.RemoveAll(this);
+        ApprovedIntroPlayer->OnMediaOpenFailed.RemoveAll(this);
+        ApprovedIntroPlayer->Close();
+        ApprovedIntroPlayer=nullptr;
+    }
+    ApprovedIntroTexture=nullptr;
+}
+
+void UAnomaliaZPrigimaliaSessionWidget::ApprovedIntroFailed(FString)
+{
+    CompleteApprovedIntro();
+}
+
+void UAnomaliaZPrigimaliaSessionWidget::CompleteApprovedIntro()
+{
+    ClearApprovedIntro();
+    ResumeLocalSession();
+}
+
 void UAnomaliaZPrigimaliaSessionWidget::ResumeLocalSession()
 {
     FinishIntro();
@@ -1587,6 +1673,12 @@ void UAnomaliaZPrigimaliaSessionWidget::ToggleItemPolicy(int32 Index)
 }
 FReply UAnomaliaZPrigimaliaSessionWidget::NativeOnKeyDown(const FGeometry& Geometry,const FKeyEvent& Event)
 {
+    if(ApprovedIntroPlayer)
+    {
+        if(Event.GetKey()==EKeys::Escape || Event.GetKey()==EKeys::Gamepad_FaceButton_Right)
+            CompleteApprovedIntro();
+        return FReply::Handled();
+    }
     if(bStartupIntro) { FinishIntro();return FReply::Handled(); }
     if(Event.GetKey()==EKeys::Escape || Event.GetKey()==EKeys::Gamepad_FaceButton_Right)
     {

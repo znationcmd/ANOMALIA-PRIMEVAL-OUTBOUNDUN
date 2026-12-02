@@ -16,7 +16,7 @@ public class AnomaliaZPrigimalia : ModuleRules
         // Loot spawn discovery projects candidate positions onto the navigation mesh.
         PrivateDependencyModuleNames.Add("NavigationSystem");
         // MoviePlayer renders rotating user-provided loading artwork during map travel.
-        PrivateDependencyModuleNames.Add("MoviePlayer");
+        PrivateDependencyModuleNames.AddRange(new string[] { "MoviePlayer", "MediaAssets" });
         if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "Landscape" });
     }
 }
