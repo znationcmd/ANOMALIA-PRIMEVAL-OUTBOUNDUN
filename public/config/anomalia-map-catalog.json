@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "description": "31 independent ANOMALIA'Z PRIGIMALIA maps according to user master list: SKARVIK and DRAZOVIA are the two principal maps, 29 further maps are planned or in development. Catalog entries do not certify an installed Unreal .umap or a playable world. Existing UE packages untouched.",
+  "description": "32 independent ANOMALIA'Z PRIGIMALIA maps according to user master list: SKARVIK and DRAZOVIA are the two principal maps, 30 further maps are planned or in development. Catalog entries do not certify an installed Unreal .umap or a playable world. Existing UE packages untouched.",
   "maps": [
     {
       "id": "archipelago-v2",
@@ -925,9 +925,41 @@
           "progression": "Les ressources des villages améliorent durablement le refuge. Les améliorations et les indices donnent des raisons de repartir le lendemain."
         }
       }
+    },
+    {
+      "id": "moonlight-dimension-v1",
+      "displayName": "MOONLIGHT DIMENSION",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_MOONLIGHT_DIMENSION",
+      "widthKm": 15,
+      "heightKm": 15,
+      "areaKm2": 225,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "validation": "concept-and-layout-planned",
+      "saveNamespace": "moonlight-dimension-v1",
+      "terrainBiome": "lunar-ruins-basalt-valley-silver-woods",
+      "targetLocalities": 8,
+      "settlementPlacementStatus": "native-world-pending",
+      "catalogueClass": "future-planned-or-in-development",
+      "moonlightLayout": {
+        "hub": "Le Phare Sélène",
+        "regions": [
+          "Forêt d’Argent",
+          "Lac-Miroir",
+          "Failles de Basalte",
+          "Observatoire des Ombres"
+        ],
+        "worldCycle": {
+          "moonlight": "Les balises indiquent les routes stables et les passages de retour au Phare.",
+          "eclipse": "Des passages de traverse s’ouvrent vers les ruines enfouies. Les routes principales restent accessibles.",
+          "warning": "Les balises clignotent avant chaque éclipse."
+        },
+        "expeditionLoop": "Explorer pendant une éclipse, rapporter les fragments au Phare et réactiver les balises pour révéler d’autres secteurs.",
+        "designStatus": "planned-not-implemented"
+      }
     }
   ],
-  "mapCount": 31,
+  "mapCount": 32,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
@@ -947,7 +979,8 @@
       "yudinavia-v1",
       "moscovie-v1",
       "corsivia-v1",
-      "from-v1"
+      "from-v1",
+      "moonlight-dimension-v1"
     ]
   }
 }
