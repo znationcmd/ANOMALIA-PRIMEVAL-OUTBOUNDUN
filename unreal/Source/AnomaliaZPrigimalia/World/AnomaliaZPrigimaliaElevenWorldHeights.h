@@ -7,7 +7,7 @@
 // Coordinates and elevations are metres. Pure code; testable outside Unreal.
 namespace AnomaliaZPrigimaliaElevenWorlds
 {
-enum class EWorld : std::uint8_t { Karskov, Vorgrad, Nemoris, Drakheim, Yudinavia, Moscovie, Corsivia, BotSever, ApocalypticOutbreak, Morodenachtmerr, Nasdaras, Kiryumori, Aranyapura, Mokupunawai, Falc, UnknownHorrorX, Konigsbruck, Skjaeroyas, ValhallaExtinction, Invalid };
+enum class EWorld : std::uint8_t { Karskov, Vorgrad, Nemoris, Drakheim, Yudinavia, Moscovie, Corsivia, BotSever, ApocalypticOutbreak, Morodenachtmerr, Nasdaras, Kiryumori, Aranyapura, Mokupunawai, Falc, UnknownHorrorX, Konigsbruck, Skjaeroyas, ValhallaExtinction, From, Moonlight, Invalid };
 
 inline int SideMeters(EWorld world)
 {
@@ -20,10 +20,11 @@ inline int SideMeters(EWorld world)
         (world==EWorld::Kiryumori || world==EWorld::Aranyapura) ? 20000 :
         world==EWorld::Mokupunawai ? 21000 :
         world==EWorld::Falc ? 32000 :
-        world==EWorld::UnknownHorrorX ? 12000 :
+        world==EWorld::UnknownHorrorX ? 20000 :
         world==EWorld::Konigsbruck ? 30000 :
         world==EWorld::Skjaeroyas ? 15000 :
-        world==EWorld::ValhallaExtinction ? 24000 : 0;
+        world==EWorld::ValhallaExtinction ? 24000 :
+        world==EWorld::From ? 11000 : world==EWorld::Moonlight ? 15000 : 0;
 }
 inline int WidthMeters(EWorld world) { return world==EWorld::Nasdaras ? 18000 : SideMeters(world); }
 inline int HeightMeters(EWorld world) { return world==EWorld::Nasdaras ? 26000 : world==EWorld::Falc ? 22000 : SideMeters(world); }
@@ -110,6 +111,17 @@ inline double Height(EWorld world,double east,double north)
     std::abs(east)>width/2. || std::abs(north)>height/2.)return -400.;
  const double n=Fractal(east,north,100+int(world)*97);
  const double r=Fractal(east+2311.,north-1427.,510+int(world)*71);
+ if(world==EWorld::From){
+  const double valley=65.*Gaussian(east,north,0.,0.,950.,1050.);
+  const double rolling=160.+32.*n+12.*r+50.*std::pow(std::sin(east/1900.)*std::cos(north/2300.),2.);
+  return rolling-valley;
+ }
+ if(world==EWorld::Moonlight){
+  const double lake=Gaussian(east,north,3400.,-2100.,1800.,1350.);
+  const double quarry=Gaussian(east,north,-3100.,2600.,730.,560.);
+  const double hill=Gaussian(east,north,850.,3800.,1800.,1400.);
+  return 126.+51.*n+17.*r+141.*hill-133.*lake-67.*quarry;
+ }
  // Original draft landforms, not surveyed Moscow/Corsica/Scandinavia data.
  if(world==EWorld::BotSever){
   // Original continental draft; southern naming boundary is exactly -17500 m.

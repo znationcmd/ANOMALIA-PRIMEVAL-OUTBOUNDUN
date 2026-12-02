@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "missingMaps": [
+    {
+      "nativeId": "APOCALYPTIC_OUTBREAK",
+      "widthMeters": 15000,
+      "heightMeters": 15000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_APOCALYPTIC_OUTBREAK"
+    },
+    {
+      "nativeId": "MOROEDENACHTMERR",
+      "widthMeters": 10000,
+      "heightMeters": 10000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_MOROEDENACHTMERR"
+    },
+    {
+      "nativeId": "MOKUPUNAWAI",
+      "widthMeters": 21000,
+      "heightMeters": 21000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_MOKUPUNAWAI"
+    },
+    {
+      "nativeId": "NASDARAS",
+      "widthMeters": 18000,
+      "heightMeters": 26000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_NASDARAS"
+    },
+    {
+      "nativeId": "KIRYUMORI",
+      "widthMeters": 20000,
+      "heightMeters": 20000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_KIRYUMORI"
+    },
+    {
+      "nativeId": "ARANYAPURA",
+      "widthMeters": 20000,
+      "heightMeters": 20000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_ARANYAPURA"
+    },
+    {
+      "nativeId": "FALC",
+      "widthMeters": 32000,
+      "heightMeters": 22000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_FALC"
+    },
+    {
+      "nativeId": "UNKNOWN_HORROR_X",
+      "widthMeters": 20000,
+      "heightMeters": 20000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_UNKNOWN_HORROR_X"
+    },
+    {
+      "nativeId": "KONIGSBRUCK",
+      "widthMeters": 30000,
+      "heightMeters": 30000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_KONIGSBRUCK"
+    },
+    {
+      "nativeId": "SKJAEROYAS",
+      "widthMeters": 15000,
+      "heightMeters": 15000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_SKJAEROYAS"
+    },
+    {
+      "nativeId": "VALHALLA_EXTINCTION",
+      "widthMeters": 24000,
+      "heightMeters": 24000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_VALHALLA_EXTINCTION"
+    },
+    {
+      "nativeId": "YUDINAVIA",
+      "widthMeters": 12500,
+      "heightMeters": 12500,
+      "packagePath": "/Game/Maps/PRIGIMALIA_YUDINAVIA"
+    },
+    {
+      "nativeId": "MOSCOVIE",
+      "widthMeters": 10000,
+      "heightMeters": 10000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_MOSCOVIE"
+    },
+    {
+      "nativeId": "CORSIVIA",
+      "widthMeters": 15000,
+      "heightMeters": 15000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_CORSIVIA"
+    },
+    {
+      "nativeId": "BOT_SEVER",
+      "widthMeters": 50000,
+      "heightMeters": 50000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_BOT_SEVER"
+    },
+    {
+      "nativeId": "FROM",
+      "widthMeters": 11000,
+      "heightMeters": 11000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_FROM"
+    },
+    {
+      "nativeId": "MOONLIGHT_DIMENSION",
+      "widthMeters": 15000,
+      "heightMeters": 15000,
+      "packagePath": "/Game/Maps/PRIGIMALIA_MOONLIGHT_DIMENSION"
+    }
+  ]
+}

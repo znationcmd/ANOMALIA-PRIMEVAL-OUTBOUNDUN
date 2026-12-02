@@ -32,6 +32,7 @@ ASSETS={
  "fire":"/Game/Anomalia/Buildings/Expansion1/SM_fire_station"
 }
 ROAD="/Game/Road/Kit_City_Road/SM_ROAD_19_10_0_0_road"
+CITY_SAMPLE="/Game/Map/Big_City_LVL"
 report={"state":"FAILED","mapId":ID,"sourceWorldModified":False,
         "existingRoadsDeleted":0,"existingBuildingsDeleted":0,
         "realBuildingsCreated":0,"realRoadMeshActorsCreated":0,
@@ -155,14 +156,59 @@ def place_mesh(sub,mesh,p,ident,road=False,scale=None,rot=None):
     if scale is not None:actor.set_actor_scale3d(unreal.Vector(*scale))
     if rot is not None:actor.set_actor_rotation(unreal.Rotator(*rot),False)
     return actor
+
+def city_sample_meshes(levels, actors):
+    source=ROOT/"Content/Map/Big_City_LVL.umap"
+    if not source.is_file() or not levels.load_level(CITY_SAMPLE):
+        raise RuntimeError("The original City Sample Big City level is unavailable")
+    partition=unreal.WorldPartitionBlueprintLibrary
+    candidates={"buildings": [], "roads": []}
+    for desc in partition.get_actor_descs() or []:
+        label=str(desc.label)
+        if label.startswith("BLDG_N") and "COLL" not in label:
+            category="buildings"
+        elif label.startswith("STREET_") and not any(
+                token in label for token in ("FURNITURE", "DECAL", "TRAFFIC", "CROSS", "MARKING")):
+            category="roads"
+        else:
+            continue
+        bounds=desc.bounds
+        distance=math.hypot(float(bounds.min.x+bounds.max.x),float(bounds.min.y+bounds.max.y))
+        candidates[category].append((distance,label,desc.guid))
+    selected={}
+    guids=[]
+    for name, entries in candidates.items():
+        for _,label,guid in sorted(entries,key=lambda entry: (entry[0],entry[1]))[:28]:
+            selected[label]=name
+            guids.append(guid)
+    if guids:
+        partition.load_actors(guids)
+    meshes={"buildings": {}, "roads": {}}
+    for actor in actors.get_all_level_actors():
+        category=selected.get(actor.get_actor_label())
+        if not category:
+            continue
+        for component in actor.get_components_by_class(unreal.StaticMeshComponent):
+            mesh=component.get_editor_property("static_mesh")
+            if not isinstance(mesh,unreal.StaticMesh) or not mesh.get_path_name().startswith("/Game/"):
+                continue
+            bounds=mesh.get_bounds()
+            width,depth,height=(2*float(getattr(bounds.box_extent,axis))/100. for axis in ("x","y","z"))
+            if category=="roads":
+                suitable=15<=width<=55 and 5<=depth<=20 and height<1.6
+            else:
+                suitable=7<=width<=40 and 7<=depth<=40 and height>=4
+            if suitable:
+                meshes[category][mesh.get_path_name()]=(mesh,bounds)
+    return meshes
 try:
     if ROOT!=Path(r"D:\ANOMALIA\unreal").resolve():raise RuntimeError("Wrong original game project root")
-    if not MASTER.is_file():raise RuntimeError("Original 30-map masterplan missing")
+    if not MASTER.is_file():raise RuntimeError("Catalog master plan missing")
     if not ID or not OUT or MAX_SITES not in (1,2,3,4) or not 16<=MAX_ACTORS<=400:
         raise RuntimeError("Invalid explicit map ID / output / safe batch limits")
     doc=json.loads(MASTER.read_text(encoding="utf-8-sig"))
-    if doc.get("levelCount")!=30 or doc.get("generationVersion")!="ANOMALIA-AUTO30-ORIGINAL-2026-V1":
-        raise RuntimeError("Wrong 30-map generation plan")
+    if not doc["maps"] or doc.get("levelCount")!=len(doc["maps"]) or doc.get("generationVersion")!="ANOMALIA-AUTO30-ORIGINAL-2026-V1":
+        raise RuntimeError("Invalid catalog generation plan")
     rows=[m for m in doc["maps"] if m["id"]==ID]
     if len(rows)!=1:raise RuntimeError("Unregistered auto-construction world")
     mapdata=rows[0]
@@ -187,7 +233,9 @@ try:
     lv=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     editor=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
-    if not lv or not actors or not editor or not lv.load_level(mapdata["worldPackage"]):
+    if not lv or not actors or not editor:
+        raise RuntimeError("Unreal editor subsystems unavailable")
+    if not lv.load_level(mapdata["worldPackage"]):
         raise RuntimeError("Real existing World Partition level failed to open")
     world=editor.get_editor_world()
     if not world or world.get_outermost().get_name()!=mapdata["worldPackage"]:
@@ -224,11 +272,8 @@ try:
     h=lambda east,north:ground_from_world(world,east,north)
     existingLabels=saved_actor_labels(actors)
     report["persistentOriginalActorObstaclesIndexed"]=index_persistent_obstacles()
-    generatedLabels={x for x in existingLabels if x.startswith(PREFIX+ID.replace("-","_")+"_")}
     if mapdata.get("requestedLocalities")==0:
         report["state"]="SPECIAL_GAME_MODE_PRESERVED_NO_CIVILIAN_TOWNS"
-    elif len(generatedLabels)>=MAX_ACTORS*5:
-        report["state"]="EXISTING_AUTOCONSTRUCTION_BATCHES_PRESERVED"
     else:
         targetSites=[]
         for s in mapdata["sites"]:
@@ -252,8 +297,29 @@ try:
             else:
                 report["rejectedSites"].append({"id":s["id"],"reason":"no-dry-flat-unoccupied-terrain"})
         if not targetSites:
-            report["state"]="NO_SAFE_BUILDABLE_CENTRES"
+            report["state"]="NO_SAFE_BUILDABLE_CENTRES" if report["rejectedSites"] else "EXISTING_AUTOCONSTRUCTION_BATCHES_PRESERVED"
         else:
+            if any(site["kind"] in {"city","town"} for site,_ in targetSites):
+                city_meshes=city_sample_meshes(lv,actors)
+                if not lv.load_level(mapdata["worldPackage"]):
+                    raise RuntimeError("Could not reopen the destination after reading City Sample")
+                world=editor.get_editor_world()
+                loaded,landscapes,terrainComponents,terrainCollisions=loaded_terrain()
+                if not terrainCollisions:
+                    partition=unreal.WorldPartitionBlueprintLibrary
+                    guids=[d.guid for d in partition.get_actor_descs() or []
+                           if str(d.label).startswith("LandscapeStreamingProxy")]
+                    if guids:
+                        partition.load_actors(guids)
+                    loaded,landscapes,terrainComponents,terrainCollisions=loaded_terrain()
+                if not terrainCollisions:
+                    raise RuntimeError("Destination landscape collision unavailable after reopening")
+                if not city_meshes["buildings"] or not city_meshes["roads"]:
+                    raise RuntimeError("No compatible real buildings and street sections found in City Sample")
+                city_buildings=[city_meshes["buildings"][path] for path in sorted(city_meshes["buildings"])]
+                city_road=city_meshes["roads"][min(city_meshes["roads"])]
+                report["citySampleBuildingMeshes"]=sorted(city_meshes["buildings"])
+                report["citySampleRoadMesh"]=city_road[0].get_path_name()
             # Back up exact original .umap before any actor is created. Original
             # existing actor data is never deleted/overwritten.
             backup=OUT.parent/"backups"/ID/"pre-autoconstruction-original-map.umap"
@@ -271,13 +337,13 @@ try:
             for s,(e0,n0) in targetSites:
                 prefix=PREFIX+ID.replace("-","_")+"_"+s["id"]+"_"
                 count=0
+                urban=s["kind"] in {"city","town"}
+                building_meshes=city_buildings if urban else [realmesh[key] for key in s["meshPalette"]]
                 # The local road runs East-West through the center. Buildings
                 # occupy separate, spaced north/south parcels.
-                widths=[float(realmesh[key][1].box_extent.x)*2/100. for key in s["meshPalette"]]
                 for j in range(s["buildingTarget"]):
                     if report["realBuildingsCreated"]+report["realRoadMeshActorsCreated"]>=MAX_ACTORS:break
-                    group=s["meshPalette"][j%len(s["meshPalette"])]
-                    obj,b=realmesh[group]
+                    obj,b=building_meshes[j%len(building_meshes)]
                     column=j%6;row=j//6
                     de=(column-2.5)*s["plotSpacingMeters"]
                     dn=(1 if row%2 else -1)*(65.+(row//2)*s["plotSpacingMeters"])
@@ -296,7 +362,7 @@ try:
                 # Genuine road static meshes follow native relief; only short
                 # smooth dry segments are saved. No fabricated bridge/causeway.
                 built=0
-                road,bounds=realmesh["road"]
+                road,bounds=city_road if urban else realmesh["road"]
                 widthMeters=2*float(bounds.box_extent.x)/100.
                 depthMeters=2*float(bounds.box_extent.y)/100.
                 for k in range(-9,9):
@@ -311,7 +377,7 @@ try:
                     pitch=-math.degrees(math.atan2(p1-p0,19.))
                     roadLabel=prefix+"REAL_ROAD_"+str(k+9).zfill(3)
                     if roadLabel in existingLabels:continue
-                    pos=unreal.Vector(east*100.,-north*100.,mid*100.+9.)
+                    pos=unreal.Vector(east*100.,-north*100.,mid*100.+9.-float(bounds.origin.z-bounds.box_extent.z))
                     actor=place_mesh(actors,road,pos,roadLabel,True,(19./widthMeters,sy,1.),(pitch,0.,0.))
                     loaded.append(actor)
                     built+=1;report["realRoadMeshActorsCreated"]+=1

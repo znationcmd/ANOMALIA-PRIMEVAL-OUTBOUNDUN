@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic, map-specific 30-world settlement / road master planner.
+"""Deterministic, catalog-driven settlement / road master planner.
 
 Creates ONLY plans, never edits .umap or claims roads/houses exist.
 All coordinates are east/north metres relative to each original Unreal world.
@@ -28,12 +28,10 @@ LOCALITY_TARGETS = {
     "unknown-horror-x-v1":4,
     "deadroot-v1":0, # Preserve deathmatch-only arena: do not replace it with civilian towns.
 }
-# Native generator dimensions: rectangular maps stay rectangular. UNKNOWN
-# HORROR X is provisional in the original native .umap; no invented new size.
+# Native generator dimensions for legacy entries without a rectangular size.
 DIMENSIONS = {
     "falc-v1":(32000.,22000.),
     "nasdaras-v1":(18000.,26000.),
-    "unknown-horror-x-v1":(12000.,12000.),
     "valhalla-extinction-v1":(24000.,24000.),
 }
 REAL_BUILDING_ASSETS = {
@@ -225,6 +223,7 @@ def make_plan(spec,sampler=None):
         "worldSizeMeters":[round(width,1),round(height,1)],
         "biomeConstructionPalette":environment,
         "terrainTheme":spec.get("terrainBiome"),
+        "allowProceduralTerrain":spec.get("allowProceduralTerrain",False),
         **({"horrorLayout":horror} if horror else {}),
         **({"moonlightLayout":spec["moonlightLayout"]} if "moonlightLayout" in spec else {}),
         "architectureThemeVerified":False,
@@ -243,7 +242,9 @@ def build_catalog_plan(catalog):
     if not maps or len({m["id"] for m in maps})!=len(maps):
         raise ValueError("Catalog must contain distinct maps")
     plans=[make_plan(m) for m in maps]
-    if any(not x["worldPackage"] for x in plans):raise ValueError("Unregistered UE map package")
+    packages=[plan["worldPackage"] for plan in plans]
+    if None in packages or len({package.casefold() for package in packages}) != len(packages):
+        raise ValueError("Catalog must give each map a distinct Unreal package")
     return {"schemaVersion":1,"generationVersion":VERSION,"seedPolicy":"sha256-per-original-map-id",
         "project":"D:/ANOMALIA/unreal/AnomaliaPrimeval.uproject",
         "levelCount":len(plans),"nativeWorldSourcePreserved":True,

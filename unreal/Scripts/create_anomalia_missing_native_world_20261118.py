@@ -2,8 +2,7 @@ r"""Create ONE missing Unreal World Partition .umap with a real native landscape
 
 Runs only in the original D:\ANOMALIA\unreal UE 5.8 editor, never overwrites
 a .umap, never edits another world, never substitutes placeholders for houses.
-Reports real landscape/collision and any error. Run for each of the 11
-missing-world IDs only after the new native 11-world addon has compiled.
+Reports the saved Landscape and collision. Requires the native landscape module.
 """
 import json,math,os,traceback
 from pathlib import Path
@@ -43,6 +42,17 @@ try:
          getattr(unreal,"AnomaliaZPrigimaliaElevenWorldLibrary",None))
  if not native or not hasattr(native,"create_named_world_landscape") or not hasattr(native,"named_world_height"):
     raise RuntimeError("New 11-map native UE5 module not loaded after build")
+ generated_seed=spec.get("proceduralSeed")
+ if generated_seed is None:
+    if native.named_world_height(IDENT,0.,0.)<=-400.:
+        raise RuntimeError("The installed native module does not recognize this map profile")
+    create_landscape=lambda: native.create_named_world_landscape(IDENT)
+    height_at=lambda e,n: float(native.named_world_height(IDENT,float(e),float(n)))
+ else:
+    if not hasattr(native,"create_catalog_world_landscape"):
+        raise RuntimeError("The catalog terrain module must be built before making the level")
+    create_landscape=lambda: native.create_catalog_world_landscape(pkg,width,height,generated_seed)
+    height_at=lambda e,n: float(native.catalog_world_height(generated_seed,float(e),float(n)))
  level=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
  actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
  worldSubsystem=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
@@ -53,16 +63,15 @@ try:
  world=worldSubsystem.get_editor_world()
  if not world or world.get_path_name().split(".")[0]!=pkg:
     raise RuntimeError("Unexpected active editor map after new level creation")
- landscape=native.create_named_world_landscape(IDENT)
+ landscape=create_landscape()
  if not landscape:raise RuntimeError("Native C++ landscape import returned None")
  proxies=[a for a in actors.get_all_level_actors() if isinstance(a,unreal.LandscapeProxy)]
  components=sum(len(a.get_components_by_class(unreal.LandscapeComponent)) for a in proxies)
  collisions=sum(len(a.get_components_by_class(unreal.LandscapeHeightfieldCollisionComponent)) for a in proxies)
- resolution=3025 if width==30000 and height==30000 else (2017 if width*height>=400000000 or IDENT in {"NASDARAS","FALC","MOKUPUNAWAI","VALHALLA_EXTINCTION"} else 1009)
+ resolution=3025 if generated_seed is None and width==30000 and height==30000 else (2017 if width*height>=400000000 or IDENT in {"NASDARAS","FALC","MOKUPUNAWAI","VALHALLA_EXTINCTION"} else 1009)
  expected=((resolution-1)//126)**2
  if components!=expected or collisions!=expected:
     raise RuntimeError("Unreal landscape/component mismatch %d/%d vs %d"%(components,collisions,expected))
- def height_at(e,n):return float(native.named_world_height(IDENT,float(e),float(n)))
  # Find level, dry terrain near playable centre, never inside ocean/cliff.
  spawn=None
  for radius in [0,500,1150,1800,2700,4000,5400,7000,8500]:
