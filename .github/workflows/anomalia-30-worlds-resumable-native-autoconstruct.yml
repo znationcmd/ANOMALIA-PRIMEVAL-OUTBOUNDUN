@@ -156,6 +156,15 @@ jobs:
           try {
             Remove-Item Env:CL, Env:_CL_ -ErrorAction SilentlyContinue
             & $build AnomaliaPrimevalEditor Win64 Development $project -WaitMutex -MaxParallelActions=1 -NoUBA -NoUBALocal -UBANoDetour -NoUBTMakefiles "-Log=$log"
+            if ($LASTEXITCODE -ne 0 -and (Select-String -LiteralPath $log -Pattern 'D8003' -Quiet -ErrorAction SilentlyContinue)) {
+              $generated = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'Intermediate\Build'
+              if (!(Test-Path -LiteralPath $generated -PathType Container)) { throw 'Generated compiler directory missing after D8003' }
+              $backup = Join-Path $env:ANOMALIA_CATALOG_RUN_DIR 'intermediate-build-before-retry'
+              Move-Item -LiteralPath $generated -Destination $backup -ErrorAction Stop
+              $log = Join-Path $env:ANOMALIA_CATALOG_RUN_DIR 'unreal-build-retry.log'
+              Write-Host 'Retrying D8003 with fresh generated build files; previous files retained on E:'
+            & $build AnomaliaPrimevalEditor Win64 Development $project -WaitMutex -MaxParallelActions=1 -NoUBA -NoUBALocal -UBANoDetour -NoUBTMakefiles "-Log=$log"
+            }
             if ($LASTEXITCODE -ne 0) {
               $intermediate = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'Intermediate\Build'
               Get-ChildItem -LiteralPath $intermediate -Recurse -Filter '*.rsp' -File -ErrorAction SilentlyContinue |
