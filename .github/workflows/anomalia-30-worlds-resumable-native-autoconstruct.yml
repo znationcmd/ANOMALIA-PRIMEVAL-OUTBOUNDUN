@@ -17,6 +17,10 @@ on:
         description: 'Space-separated map IDs. Leave empty to run the full catalog.'
         required: false
         type: string
+      rebuild_editor:
+        description: Rebuild the editor before running the catalog
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -118,6 +122,7 @@ jobs:
             unreal/Scripts
             unreal/Source/AnomaliaZPrigimalia/World
       - name: Compile the catalog landscape API
+        if: github.event_name == 'workflow_dispatch' && inputs.rebuild_editor
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
@@ -178,6 +183,18 @@ jobs:
             if ($original) { [IO.File]::WriteAllBytes($config, [Convert]::FromBase64String($original)) }
             else { Remove-Item -LiteralPath $config -Force }
           }
+      - name: Check existing catalog editor binary
+        if: github.event_name == 'push' || !inputs.rebuild_editor
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bin = Join-Path $env:ANOMALIA_CATALOG_PROJECT_ROOT 'Binaries\Win64'
+          $manifest = Get-Content -LiteralPath (Join-Path $bin 'UnrealEditor.modules') -Raw | ConvertFrom-Json
+          $module = [string]$manifest.Modules.AnomaliaPrimeval
+          if (!$module -or [IO.Path]::GetFileName($module) -ne $module -or !(Test-Path -LiteralPath (Join-Path $bin $module) -PathType Leaf)) {
+            throw 'The previously built Unreal editor module is unavailable'
+          }
+          Write-Host ('Using existing catalog editor module ' + $module)
       - name: Generate and reopen catalog worlds
         env:
           ANOMALIA_CATALOG_MAP_IDS: ${{ github.event_name == 'push' && 'from-v1 moonlight-dimension-v1' || inputs.maps }}
