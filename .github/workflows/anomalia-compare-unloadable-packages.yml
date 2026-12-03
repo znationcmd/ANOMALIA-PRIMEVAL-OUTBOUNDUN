@@ -36,7 +36,6 @@ jobs:
               [void]$paths.Add($relative)
             }
           }
-          if (!$paths.Count) { throw 'No rejected packages found in the selected Unreal logs' }
           Write-Host "Rejected paths in saved logs: $($paths.Count)"
           function Get-Header([string]$path) {
             if (![IO.File]::Exists($path)) { return 'missing' }
@@ -52,6 +51,21 @@ jobs:
               return ('invalid-' + $tag)
             } catch { return 'unreadable' }
             finally { if ($stream) { $stream.Dispose() } }
+          }
+          if (!$paths.Count) {
+            Write-Host 'Saved logs unavailable on E:; scanning package headers directly'
+            $seen = 0
+            Get-ChildItem -LiteralPath $target -File -Recurse -ErrorAction Continue |
+              Where-Object { $_.Extension -in @('.uasset','.umap') } |
+              ForEach-Object {
+                $seen++
+                if ((Get-Header $_.FullName) -ne 'package-tag-ok') {
+                  [void]$paths.Add($_.FullName.Substring($target.Length + 1))
+                }
+                if ($seen % 8000 -eq 0) { Write-Host "Scanned $seen packages, $($paths.Count) rejected headers" }
+              }
+            if (!$seen) { throw 'No Unreal packages could be inspected on E:' }
+            Write-Host "Checked $seen packages on E:, found $($paths.Count) invalid headers"
           }
           $counts = @{}
           $index = 0
