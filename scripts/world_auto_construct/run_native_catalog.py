@@ -26,8 +26,8 @@ def run_editor(out, name, script, variables):
         environment[key] = str(report)
     command = [
         str(ENGINE / "Binaries/Win64/UnrealEditor-Cmd.exe"),
-        str(ROOT / "AnomaliaPrimeval.uproject"), "-run=pythonscript",
-        f"-script={SCRIPTS / script}", "-unattended", "-nopause", "-nosound",
+        str(ROOT / "AnomaliaPrimeval.uproject"),
+        f"-ExecutePythonScript={SCRIPTS / script}", "-unattended", "-nopause", "-nosound",
         "-nullrhi", f"-abslog={out / (name + '.log')}",
     ]
     with (out / (name + ".console.log")).open("wb") as console:
@@ -111,8 +111,14 @@ def main():
     manifest = out / "terrain-profiles.json"
     write(master, plan)
     write(manifest, profiles)
-    summary = {"catalogCount": plan["levelCount"], "gameplayTested": False, "maps": []}
-    for world in plan["maps"]:
+    selected = os.environ.get("ANOMALIA_CATALOG_MAP_IDS", "").split()
+    by_id = {world["id"]: world for world in plan["maps"]}
+    if unknown := set(selected) - by_id.keys():
+        raise ValueError(f"Unknown catalog map IDs: {sorted(unknown)}")
+    worlds = [by_id[ident] for ident in dict.fromkeys(selected)] if selected else plan["maps"]
+    summary = {"catalogCount": plan["levelCount"], "selectedCount": len(worlds),
+               "gameplayTested": False, "maps": []}
+    for world in worlds:
         row = {"id": world["id"], "package": world["worldPackage"]}
         summary["maps"].append(row)
         if shutil.disk_usage(ROOT).free < 10 * 1024**3 or shutil.disk_usage("C:/").free < 5 * 1024**3:
@@ -126,7 +132,7 @@ def main():
         print(json.dumps(row, ensure_ascii=True), flush=True)
     blocked = sum(row["state"] == "BLOCKED" for row in summary["maps"])
     if blocked:
-        raise SystemExit(f"{blocked}/{plan['levelCount']} maps blocked during native generation")
+        raise SystemExit(f"{blocked}/{len(worlds)} maps blocked during native generation")
 
 
 if __name__ == "__main__":

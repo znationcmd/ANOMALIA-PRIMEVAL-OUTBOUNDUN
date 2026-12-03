@@ -12,6 +12,11 @@ on:
       - unreal/Scripts/verify_autoconstruct_30_saved_native_actors.py
       - unreal/Source/AnomaliaZPrigimalia/World/AnomaliaZPrigimaliaElevenWorld*
   workflow_dispatch:
+    inputs:
+      maps:
+        description: 'Space-separated map IDs. Leave empty to run the full catalog.'
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -165,6 +170,8 @@ jobs:
             else { Remove-Item -LiteralPath $config -Force }
           }
       - name: Generate and reopen catalog worlds
+        env:
+          ANOMALIA_CATALOG_MAP_IDS: ${{ github.event_name == 'push' && 'from-v1 moonlight-dimension-v1' || inputs.maps }}
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
@@ -178,5 +185,5 @@ jobs:
           name: anomalia-native-catalog-reports
           path: |
             ${{ env.ANOMALIA_CATALOG_RUN_DIR }}/*.json
-            ${{ env.ANOMALIA_CATALOG_RUN_DIR }}/unreal-build.log
+            ${{ env.ANOMALIA_CATALOG_RUN_DIR }}/*.log
           if-no-files-found: warn
