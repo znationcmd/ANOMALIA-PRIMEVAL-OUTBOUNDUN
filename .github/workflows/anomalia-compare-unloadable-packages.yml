@@ -1,0 +1,75 @@
+name: Compare ANOMALIA Unreal packages on D and E
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-compare-unloadable-packages.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  compare:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 30
+    steps:
+      - name: Compare the package headers listed by Unreal
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
+          $source = 'D:\ANOMALIA\unreal\Content'
+          $project = 'E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\unreal'
+          $target = Join-Path $project 'Content'
+          $journal = Join-Path $project 'Saved\AutoConstructCatalog\47055875536-1'
+          $out = Join-Path $env:RUNNER_TEMP "anomalia-package-comparison-$env:GITHUB_RUN_ID.csv"
+          Get-Volume -DriveLetter E | Select-Object HealthStatus,OperationalStatus,SizeRemaining | Format-List
+          if (!(Test-Path -LiteralPath $source -PathType Container)) { throw 'Original project content on D: is unavailable' }
+          $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          $prefix = $target.Replace('\','/') + '/'
+          foreach ($name in 'terrain-from-v1.log','terrain-moonlight-dimension-v1.log') {
+            $log = Join-Path $journal $name
+            if (!(Test-Path -LiteralPath $log -PathType Leaf)) { continue }
+            foreach ($line in [IO.File]::ReadLines($log)) {
+              if ($line -notmatch 'Package is unloadable: (.+?)\. Reason: Invalid value for PACKAGE_FILE_TAG') { continue }
+              $file = $Matches[1].Replace('\','/')
+              if (!$file.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) { continue }
+              $relative = $file.Substring($prefix.Length)
+              if ($relative -match '(^|/)\.\.?(?:/|$)|:' -or $relative -notmatch '\.(uasset|umap)$') { continue }
+              [void]$paths.Add($relative)
+            }
+          }
+          if (!$paths.Count) { throw 'No rejected packages found in the selected Unreal logs' }
+          Write-Host "Rejected paths in saved logs: $($paths.Count)"
+          function Get-Header([string]$path) {
+            if (![IO.File]::Exists($path)) { return 'missing' }
+            $stream = $null
+            try {
+              $stream = [IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
+              $bytes = [byte[]]::new(4)
+              if ($stream.Read($bytes,0,4) -lt 4) { return 'truncated' }
+              $tag = [BitConverter]::ToString($bytes)
+              if ($tag -in @('C1-83-2A-9E','9E-2A-83-C1')) { return 'package-tag-ok' }
+              if ($tag -eq '00-00-00-00') { return 'zero-header' }
+              if ($tag -eq '76-65-72-73') { return 'possible-lfs-pointer' }
+              return ('invalid-' + $tag)
+            } catch { return 'unreadable' }
+            finally { if ($stream) { $stream.Dispose() } }
+          }
+          $counts = @{}
+          $index = 0
+          & {
+            foreach ($relative in $paths) {
+              $onD = Get-Header (Join-Path $source $relative)
+              $onE = Get-Header (Join-Path $target $relative)
+              $label = "$onD / $onE"
+              $counts[$label] = 1 + [int]$counts[$label]
+              $index++
+              if ($index % 4000 -eq 0) { Write-Host "Compared $index / $($paths.Count)" }
+              [pscustomobject]@{Package=$relative;D=$onD;E=$onE}
+            }
+          } | Export-Csv -LiteralPath $out -NoTypeInformation -Encoding UTF8
+          foreach ($label in ($counts.Keys | Sort-Object)) { Write-Host ("PACKAGE_COMPARISON {0}: {1}" -f $label,$counts[$label]) }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anomalia-package-comparison
+          path: ${{ runner.temp }}/anomalia-package-comparison-${{ github.run_id }}.csv
+          if-no-files-found: warn
