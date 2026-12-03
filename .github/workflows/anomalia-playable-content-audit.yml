@@ -1,0 +1,64 @@
+name: ANOMALIA playable content inventory on E
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-playable-content-audit.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  audit:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 10
+    steps:
+      - name: Inventory the Unreal project and media on E
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
+          Get-Volume -DriveLetter E | Select-Object DriveLetter,FileSystem,HealthStatus,OperationalStatus,SizeRemaining | Format-List
+          $roots = @('E:\ANOMALIAZ\Catalog\unreal','E:\ANOMALIA\unreal','E:\ANOMALIAZ\unreal','E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\unreal')
+          $roots = @($roots | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'AnomaliaPrimeval.uproject') -PathType Leaf })
+          if (!$roots.Count) { throw 'No ANOMALIA project copy found on E:' }
+          foreach ($root in $roots) {
+            Write-Host ('PROJECT ' + $root)
+            foreach ($path in @('Content\Movies\ANOMALIAZ-Generique-apres-clic.mp4','Content\Map\Big_City_LVL.umap','Content\Maps\ANOMALIA_Archipelago_v2.umap','Content\Maps\ANOMALIA_Inhabited_v2.umap')) {
+              $found = Get-Item -LiteralPath (Join-Path $root $path) -ErrorAction SilentlyContinue
+              Write-Host ('REQUIRED {0} present={1} bytes={2}' -f $path,[bool]$found,$found.Length)
+            }
+            $widget = Join-Path $root 'Source\AnomaliaPrimeval\AnomaliaSessionWidget.cpp'
+            if (Test-Path -LiteralPath $widget -PathType Leaf) {
+              $source = Get-Content -LiteralPath $widget -Raw
+              Write-Host ('INTRO_MENU_SOURCE_HOOK=' + ($source.Contains('ApprovedIntroContinueButton') -and $source.Contains('CompleteApprovedIntro')))
+            }
+            $assetFilters = [ordered]@{
+              Man='(?i)(^|[/\\_])(manny|man[_-]0[1-7]|male)([/\\_.]|$)'
+              Woman='(?i)(^|[/\\_])(quinn|woman[_-]0[1-7]|female)([/\\_.]|$)'
+              Boy='(?i)boy[_-]0[1-7]|[/\\_]boy[/\\_.]'
+              Girl='(?i)girl[_-]0[1-7]|[/\\_]girl[/\\_.]'
+              Dog='(?i)german.?shepherd|[/\\_]dog[/\\_.]'
+              Monkey='(?i)monkey|macaque'
+              Wolf='(?i)[/\\_]wolf[/\\_.]'
+              Lion='(?i)[/\\_]lion[/\\_.]'
+              Vehicle='(?i)bmw|e39|praga|sprinter|vehicle|helicopter|snowmobile|jetski'
+              Building='(?i)citysample|buildings[/\\]|bigcity|wood_house_enterable'
+            }
+            $counts = @{}
+            $samples = @{}
+            foreach ($key in $assetFilters.Keys) { $counts[$key] = 0; $samples[$key] = @() }
+            $content = Join-Path $root 'Content'
+            Get-ChildItem -LiteralPath $content -Directory -ErrorAction Stop |
+              Where-Object { $_.Name -notin @('__ExternalActors__','__ExternalObjects__') } |
+              ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Filter '*.uasset' -ErrorAction Continue } |
+              ForEach-Object {
+                $rel = $_.FullName.Substring($content.Length + 1)
+                foreach ($key in $assetFilters.Keys) {
+                  if ($rel -match $assetFilters[$key]) {
+                    $counts[$key]++
+                    if ($samples[$key].Count -lt 3) { $samples[$key] += $rel }
+                  }
+                }
+              }
+            foreach ($key in $assetFilters.Keys) {
+              Write-Host ('ASSET_CANDIDATES {0} count={1} samples={2}' -f $key,$counts[$key],($samples[$key] -join ', '))
+            }
+          }
