@@ -62,7 +62,9 @@ jobs:
           $restored = 0
           $skipped = 0
           $errors = 0
+          $checked = 0
           foreach ($row in $rows) {
+            $checked++
             $relative = $row.Package -replace '/','\'
             if ($relative -match '(^|\\)\.\.?(\\|$)|:' -or [IO.Path]::IsPathRooted($relative) -or $relative -notmatch '\.(uasset|umap)$') {
               throw "Unsafe package path in comparison report"
@@ -79,9 +81,24 @@ jobs:
               if ($tag -ne '00-00-00-00') { $skipped++; continue }
               if ((Get-PSDrive E).Free -lt 10GB) { throw 'E: free-space reserve reached' }
               $temp = $dest + '.recover-' + [Guid]::NewGuid().ToString('N')
-              Copy-Item -LiteralPath $original -Destination $temp
               $expected = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash
-              if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $expected) { throw 'Staged copy hash differs from D:' }
+              $verified = $false
+              for ($attempt = 1; $attempt -le 2; $attempt++) {
+                $read = [IO.File]::OpenRead($original)
+                try {
+                  $write = [IO.File]::Open($temp,[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::None)
+                  try {
+                    $read.CopyTo($write)
+                    $write.Flush($true)
+                  } finally { $write.Dispose() }
+                } finally { $read.Dispose() }
+                $actual = (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash
+                if ($actual -eq $expected) { $verified = $true; break }
+                $current = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash
+                if ($current -ne $expected) { throw 'Two reads of the D: source produced different SHA-256 hashes' }
+                Write-Warning ("Copy SHA-256 mismatch on attempt {0}; destination size {1}, source size {2}" -f $attempt,(Get-Item -LiteralPath $temp).Length,(Get-Item -LiteralPath $original).Length)
+              }
+              if (!$verified) { throw 'E: staged file failed SHA-256 twice while D: source hash was stable' }
               New-Item -ItemType Directory -Force -Path (Split-Path -Parent $old) | Out-Null
               [IO.File]::Replace($temp,$dest,$old)
               if ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ne $expected) { throw 'Restored package hash differs from D:' }
@@ -90,7 +107,10 @@ jobs:
             } catch {
               $errors++
               Write-Warning "$relative : $($_.Exception.Message)"
-              if ($errors -ge 5) { throw 'Repeated package recovery errors; stopping' }
+              if ($errors -ge 5) {
+                Write-Host "RECOVERY checked=$checked restored=$restored skipped=$skipped errors=$errors"
+                throw 'Repeated package recovery errors; stopping'
+              }
             } finally {
               if ($temp -and (Test-Path -LiteralPath $temp -PathType Leaf)) { Remove-Item -LiteralPath $temp }
             }
