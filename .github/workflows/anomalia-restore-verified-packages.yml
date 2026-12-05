@@ -28,8 +28,11 @@ jobs:
           $volume = Get-Volume -DriveLetter E
           $volume | Select-Object HealthStatus,OperationalStatus,SizeRemaining | Format-List
           if ($volume.FileSystem -ne 'NTFS' -or $volume.HealthStatus -ne 'Healthy' -or @($volume.OperationalStatus) -notcontains 'OK') { throw 'E: not healthy; recovery stopped before writing' }
-          $dirty = & fsutil.exe dirty query E: 2>&1
-          if ($LASTEXITCODE -ne 0 -or ($dirty -join ' ') -notmatch 'est intègre|is not dirty') { throw 'The NTFS dirty flag could not be cleared or verified' }
+          $ntfs = Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter = 'E:'" -ErrorAction Stop
+          if ($null -eq $ntfs -or $ntfs.DirtyBitSet -isnot [bool] -or $ntfs.DirtyBitSet) {
+            throw 'Windows reports a dirty NTFS volume or did not return its dirty-bit state'
+          }
+          Write-Host 'NTFS_DIRTY_BIT=False'
           if (Get-Process UnrealEditor,UnrealEditor-Cmd,AnomaliaPrimeval -ErrorAction SilentlyContinue) { throw 'Unreal or the game is open' }
           $source = 'D:\ANOMALIA\unreal\Content'
           $project = 'E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\unreal'
