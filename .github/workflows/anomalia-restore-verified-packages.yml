@@ -1,0 +1,96 @@
+name: Restore verified ANOMALIA packages to E
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-restore-verified-packages.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: anomalia-package-comparison
+          run-id: '47179536573'
+          github-token: ${{ github.token }}
+          path: '${{ runner.temp }}/anomalia-restore-${{ github.run_id }}'
+      - name: Restore only the zero-header copy files from D
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
+          $volume = Get-Volume -DriveLetter E
+          $volume | Select-Object HealthStatus,OperationalStatus,SizeRemaining | Format-List
+          if ($volume.FileSystem -ne 'NTFS' -or $volume.HealthStatus -ne 'Healthy' -or @($volume.OperationalStatus) -notcontains 'OK') { throw 'E: not healthy; recovery stopped before writing' }
+          $dirty = & fsutil.exe dirty query E: 2>&1
+          if ($LASTEXITCODE -ne 0 -or ($dirty -join ' ') -notmatch 'est intègre|is not dirty') { throw 'The NTFS dirty flag could not be cleared or verified' }
+          if (Get-Process UnrealEditor,UnrealEditor-Cmd,AnomaliaPrimeval -ErrorAction SilentlyContinue) { throw 'Unreal or the game is open' }
+          $source = 'D:\ANOMALIA\unreal\Content'
+          $project = 'E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\unreal'
+          $target = Join-Path $project 'Content'
+          $backup = Join-Path $project ('Saved\PackageRecovery\' + $env:GITHUB_RUN_ID)
+          $csv = Join-Path $env:RUNNER_TEMP "anomalia-restore-$env:GITHUB_RUN_ID\anomalia-package-comparison-47179536573.csv"
+          function Get-Header([string]$path) {
+            $s = [IO.File]::OpenRead($path)
+            try {
+              $b = [byte[]]::new(4)
+              if ($s.Read($b,0,4) -ne 4) { throw "Truncated package: $path" }
+              return [BitConverter]::ToString($b)
+            } finally { $s.Dispose() }
+          }
+          function Assert-LocalPath([string]$path,[string]$root) {
+            $item = Get-Item -LiteralPath $path
+            while ($item) {
+              if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Redirected path: $path" }
+              if ($item.FullName -ieq $root) { return }
+              if ($item -is [IO.FileInfo]) { $item = $item.Directory } else { $item = $item.Parent }
+            }
+            throw "Package outside project: $path"
+          }
+          Assert-LocalPath $project 'E:\'
+          $rows = @(Import-Csv -LiteralPath $csv | Where-Object { $_.D -eq 'package-tag-ok' -and $_.E -eq 'zero-header' })
+          if ($rows.Count -ne 27638) { throw 'Unexpected comparison report count' }
+          $restored = 0
+          $skipped = 0
+          $errors = 0
+          foreach ($row in $rows) {
+            $relative = $row.Package -replace '/','\'
+            if ($relative -match '(^|\\)\.\.?(\\|$)|:' -or [IO.Path]::IsPathRooted($relative) -or $relative -notmatch '\.(uasset|umap)$') {
+              throw "Unsafe package path in comparison report"
+            }
+            $original = Join-Path $source $relative
+            $dest = Join-Path $target $relative
+            $old = Join-Path $backup $relative
+            $temp = $null
+            try {
+              Assert-LocalPath $original $source
+              Assert-LocalPath $dest $target
+              if ((Get-Header $original) -ne 'C1-83-2A-9E') { throw 'Original no longer has the native package tag' }
+              $tag = Get-Header $dest
+              if ($tag -ne '00-00-00-00') { $skipped++; continue }
+              if ((Get-PSDrive E).Free -lt 10GB) { throw 'E: free-space reserve reached' }
+              $temp = $dest + '.recover-' + [Guid]::NewGuid().ToString('N')
+              Copy-Item -LiteralPath $original -Destination $temp
+              $expected = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash
+              if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $expected) { throw 'Staged copy hash differs from D:' }
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $old) | Out-Null
+              [IO.File]::Replace($temp,$dest,$old)
+              if ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ne $expected) { throw 'Restored package hash differs from D:' }
+              $restored++
+              if ($restored % 1000 -eq 0) { Write-Host "Restored and verified $restored packages" }
+            } catch {
+              $errors++
+              Write-Warning "$relative : $($_.Exception.Message)"
+              if ($errors -ge 5) { throw 'Repeated package recovery errors; stopping' }
+            } finally {
+              if ($temp -and (Test-Path -LiteralPath $temp -PathType Leaf)) { Remove-Item -LiteralPath $temp }
+            }
+          }
+          Write-Host "RECOVERY restored=$restored skipped=$skipped errors=$errors"
+          if ($errors) { throw 'Some packages could not be recovered' }
