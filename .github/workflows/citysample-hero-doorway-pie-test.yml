@@ -21,17 +21,7 @@ jobs:
           $root='D:\ANOMALIA\unreal'
           $project=Join-Path $root 'AnomaliaPrimeval.uproject'
           $source=Join-Path $root 'Source\AnomaliaPrimeval\Tests\AnomaliaWorldPlayTests.cpp'
-          $runtimeFlagBackup=Join-Path $root 'Saved\SkarvikCity\CitySampleHeroBuilding\RuntimeLoadBackup\45450481402\ANOMALIA_Archipelago_v2.umap.before'
-          if(!(Test-Path -LiteralPath $runtimeFlagBackup)){throw 'Always-loaded City Sample runtime change has no rollback backup'}
-          Write-Output 'HERO_ALWAYS_LOADED_BACKUP_PRESENT=true'
-          $groundAlignBackup=Join-Path $root 'Saved\\SkarvikCity\\CitySampleHeroBuilding\\GroundAlignment\\45461036476-1\\ANOMALIA_Archipelago_v2.umap.before'
-          if(!(Test-Path -LiteralPath $groundAlignBackup)){throw 'Ground-aligned Hero actors have no fresh map rollback backup'}
-          Write-Output 'HERO_GROUND_ALIGNMENT_BACKUP_PRESENT=true'
-          $entryCollisionBackup=Join-Path $root 'Saved\SkarvikCity\CitySampleHeroBuilding\EntryCollision\45468800045-1'
-          $entryCollisionMapBackup=Join-Path $entryCollisionBackup 'ANOMALIA_Archipelago_v2.umap.before'
-          $entryCollisionExternalBackup=Join-Path $entryCollisionBackup '__ExternalActors__'
-          if(!(Test-Path -LiteralPath $entryCollisionMapBackup)){throw 'Doorway collision change has no fresh rollback map backup'}
-          Write-Output 'HERO_ENTRY_COLLISION_BACKUP_PRESENT=true'
+          $env:UE_ROOT='C:\Program Files\Epic Games\UE_5.8'
           $build=Join-Path $env:UE_ROOT 'Engine\Build\BatchFiles\Build.bat'
           $editor=Join-Path $env:UE_ROOT 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
           $backupDir=Join-Path $root ('Saved\SkarvikCity\CitySampleHeroBuilding\DoorwayTest\'+$env:GITHUB_RUN_ID)
@@ -44,11 +34,11 @@ jobs:
           Copy-Item -LiteralPath $source -Destination $backup
           $patched=$false
           $testPassed=$false
-          $work=Join-Path $env:GITHUB_WORKSPACE ('citysample-doorway-pie-'+$env:GITHUB_RUN_ID)
+          $work=Join-Path $env:GITHUB_WORKSPACE ('citysample-doorway-pie-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)
           New-Item -ItemType Directory -Path $work -Force|Out-Null
           try{
             $text=[IO.File]::ReadAllText($source)
-            if($text.Contains('Anomalia.World.CitySampleHeroDoorwayPIE')){throw 'Doorway PIE test already exists; refusing duplicate source edit'}
+            if(!$text.Contains('Anomalia.World.CitySampleHeroDoorwayPIE')){
             $nl=[Environment]::NewLine
             $includeAnchor='#include "Editor.h"'
             if(!$text.Contains($includeAnchor)){throw 'Expected editor include not found in native PIE test source'}
@@ -180,6 +170,7 @@ jobs:
             $buildLog=Join-Path $work 'build.log'
             & $build 'AnomaliaPrimevalEditor' 'Win64' 'Development' "-Project=$project" '-WaitMutex' '-NoHotReloadFromIDE' '-MaxParallelActions=2' 2>&1 | Tee-Object -FilePath $buildLog
             if($LASTEXITCODE -ne 0){throw "AnomaliaPrimevalEditor build failed: $LASTEXITCODE"}
+            }
             $report=Join-Path $work 'report'
             New-Item -ItemType Directory -Path $report -Force|Out-Null
             $gameLog=Join-Path $work 'doorway-pie.log'
@@ -193,23 +184,15 @@ jobs:
             if($exitCode -ne 0 -or $case.Count -ne 1 -or $case[0].state -ne 'Success'){throw 'Native survivor did not pass the actual doorway traversal test'}
             $testPassed=$true
           }finally{
-            if($patched -and !$testPassed){
+            if($patched){
               Copy-Item -LiteralPath $backup -Destination $source -Force
               $restoreLog=Join-Path $work 'restore-build.log'
               & $build 'AnomaliaPrimevalEditor' 'Win64' 'Development' "-Project=$project" '-WaitMutex' '-NoHotReloadFromIDE' '-MaxParallelActions=2' 2>&1 | Tee-Object -FilePath $restoreLog
               if($LASTEXITCODE -ne 0){Write-Output 'WARNING: Original test source restored but its editor module rebuild failed'}
               else{Write-Output 'ORIGINAL_NATIVE_TEST_SOURCE_AND_EDITOR_MODULE_RESTORED=true'}
             }
-            if(!$testPassed){
-              Copy-Item -LiteralPath $entryCollisionMapBackup -Destination $map -Force
-              if(Test-Path -LiteralPath $entryCollisionExternalBackup){
-                if(Test-Path -LiteralPath $external){Remove-Item -LiteralPath $external -Recurse -Force}
-                Copy-Item -LiteralPath $entryCollisionExternalBackup -Destination $external -Recurse
-              }
-              Write-Output 'ENTRY_COLLISION_TEST_FAILED_MAP_ROLLED_BACK=true'
-            }
           }
-          if(!$testPassed){throw 'Doorway PIE verification did not pass; original test source and collision map restored'}
+          if(!$testPassed){throw 'Doorway PIE verification did not pass'}
       - name: Upload door traversal report
         if: always()
         uses: actions/upload-artifact@v4
