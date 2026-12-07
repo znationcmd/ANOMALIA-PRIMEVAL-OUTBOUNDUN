@@ -1471,11 +1471,11 @@
       "targetLocalities": 0,
       "allowProceduralTerrain": true,
       "lunarCampaign": {
-        "startZone": "astree",
+        "startZone": "noctelys-ship",
         "zones": [
           {
-            "id": "astree",
-            "name": "L’Astrée",
+            "id": "noctelys-ship",
+            "name": "NOCTÉLYS",
             "type": "ship-interior",
             "startingLocation": "Salle des capsules cryogéniques",
             "layout": {
