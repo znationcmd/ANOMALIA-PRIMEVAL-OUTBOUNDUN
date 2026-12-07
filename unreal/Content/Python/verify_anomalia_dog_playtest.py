@@ -5,7 +5,7 @@ import unreal
 OUT=Path(os.environ['ANOMALIA_PIE_REPORT']);OUT.mkdir(parents=True,exist_ok=False)
 RUN=os.environ['GITHUB_RUN_ID'];SCOPE='dog-playtest-'+RUN
 SOURCE='/Game/Anomalia/CharacterTests/SurvivalPlayable_40658680443/L_Survival_Playtest'
-FOLDER='/Game/Anomalia/CompanionTests/GermanShepherd_'+RUN
+FOLDER='/Game/Dev/Tests/Companions/GermanShepherd_'+RUN
 MAP=FOLDER+'/L_Dog_Playtest'
 editor=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 worlds=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
