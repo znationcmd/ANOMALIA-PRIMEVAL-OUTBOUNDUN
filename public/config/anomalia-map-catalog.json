@@ -1699,7 +1699,7 @@
       "targetLocalities": 0,
       "allowProceduralTerrain": false,
       "galaxyzCampaign": {
-        "dimensionsScope": "Secteur terrestre de départ uniquement",
+        "dimensionsScope": "Les dimensions de la carte principale concernent le secteur terrestre. Les huit secteurs incluent des zones orbitales et totalisent 1 497 km².",
         "quest": {
           "name": "Le Signal interdit",
           "premierObjectif": "Réparer le vaisseau et rétablir les balises de navigation"
@@ -1713,38 +1713,93 @@
         "destinations": [
           {
             "name": "Mercure",
-            "zone": "Avant-poste au bord d’un cratère polaire"
+            "zone": "Avant-poste au bord d’un cratère polaire",
+            "widthKm": 12,
+            "heightKm": 12,
+            "areaKm2": 144
           },
           {
             "name": "Vénus",
-            "zone": "Plateforme flottante dans les nuages"
+            "zone": "Plateforme flottante dans les nuages",
+            "widthKm": 8,
+            "heightKm": 8,
+            "areaKm2": 64
           },
           {
             "name": "Terre",
-            "zone": "Port spatial abandonné, secteur de départ"
+            "zone": "Port spatial abandonné, secteur de départ",
+            "widthKm": 10,
+            "heightKm": 10,
+            "areaKm2": 100
           },
           {
             "name": "Mars",
-            "zone": "Canyon, base enterrée et tempêtes de poussière"
+            "zone": "Canyon, base enterrée et tempêtes de poussière",
+            "widthKm": 25,
+            "heightKm": 25,
+            "areaKm2": 625
           },
           {
             "name": "Jupiter",
-            "zone": "Station de recherche en orbite"
+            "zone": "Station de recherche en orbite",
+            "widthKm": 12,
+            "heightKm": 12,
+            "areaKm2": 144
           },
           {
             "name": "Saturne",
-            "zone": "Station minière au-dessus des anneaux"
+            "zone": "Station minière au-dessus des anneaux",
+            "widthKm": 16,
+            "heightKm": 16,
+            "areaKm2": 256
           },
           {
             "name": "Uranus",
-            "zone": "Relais orbital isolé"
+            "zone": "Relais orbital isolé",
+            "widthKm": 8,
+            "heightKm": 8,
+            "areaKm2": 64
           },
           {
             "name": "Neptune",
-            "zone": "Observatoire orbital du Signal interdit"
+            "zone": "Observatoire orbital du Signal interdit",
+            "widthKm": 10,
+            "heightKm": 10,
+            "areaKm2": 100
           }
         ],
-        "implementationStatus": "planned"
+        "implementationStatus": "planned",
+        "totalSectorAreaKm2": 1497,
+        "shipAssetCandidates": [
+          {
+            "role": "Vaisseau cargo principal",
+            "title": "Cargo Spaceship",
+            "creator": "blaice",
+            "license": "CC BY",
+            "url": "https://sketchfab.com/3d-models/cargo-spaceship-a53147cc2da943e7ae07f1e0b0a31518"
+          },
+          {
+            "role": "Navette de reconnaissance",
+            "title": "small spaceship",
+            "creator": "haoqiya",
+            "license": "CC BY",
+            "url": "https://sketchfab.com/3d-models/small-spaceship-78bcfae9ca344c3fa37dde18da1e8020"
+          },
+          {
+            "role": "Flotte secondaire stylisée",
+            "title": "Ultimate Spaceships Pack",
+            "creator": "Quaternius",
+            "license": "CC0",
+            "url": "https://quaternius.com/packs/ultimatespaceships.html"
+          },
+          {
+            "role": "Modules de station",
+            "title": "Modular Space Kit",
+            "creator": "Kenney",
+            "license": "CC0",
+            "url": "https://kenney.nl/assets/modular-space-kit"
+          }
+        ]
       }
     }
   ],
