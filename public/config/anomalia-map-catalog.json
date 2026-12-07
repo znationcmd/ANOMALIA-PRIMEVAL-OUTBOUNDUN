@@ -2020,9 +2020,38 @@
         },
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "28-days-to-die-later-v1",
+      "displayName": "28 Days to Die Later",
+      "widthKm": 20,
+      "heightKm": 20,
+      "areaKm2": 400,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "28-days-to-die-later-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_28_DAYS_TO_DIE_LATER",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "eastern-european-temperate-forested-highlands-and-industrial-coast",
+      "allowProceduralTerrain": true,
+      "day28Campaign": {
+        "regions": [
+          "Côte industrielle, port et ancienne gare de fret",
+          "Villages agricoles, fermes isolées et collines",
+          "Forêts denses, vallées et refuges de l’arrière-pays",
+          "Ville industrielle sous quarantaine et quartiers isolés"
+        ],
+        "gameplay": [
+          "Certains quartiers se rallument par intermittence à partir du jour 28. Les accès s’ouvrent et les sirènes attirent les infectés.",
+          "Les groupes peuvent profiter de ces fenêtres pour récupérer du matériel ou détourner les infectés des routes de ravitaillement.",
+          "Les fermes et les refuges de l’arrière-pays servent de points de repli entre les expéditions."
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 72,
+  "mapCount": 73,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
