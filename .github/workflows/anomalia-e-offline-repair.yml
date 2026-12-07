@@ -13,17 +13,21 @@ jobs:
     runs-on: [self-hosted, Windows, X64, anomalia-ue5]
     timeout-minutes: 45
     steps:
-      - name: Run offline NTFS repair if E can be locked
-        shell: cmd
+      - name: Run offline NTFS repair on the ANOMALIA volume
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
-          if /I not "%RUNNER_NAME%"=="ANOMALIA-PC" exit /b 1
-          if /I not "%COMPUTERNAME%"=="CMD" exit /b 1
-          if not exist "E:\ANOMALIAZ\Builds\" exit /b 1
-          echo Checking locked NTFS volume E: with CHKDSK offline repair
-          (echo N& echo N) | chkdsk E: /offlinescanandfix
-          set "SKARVIK_REPAIR_RC=%ERRORLEVEL%"
-          echo SKARVIK_REPAIR_EXIT=%SKARVIK_REPAIR_RC%
-          exit /b %SKARVIK_REPAIR_RC%
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
+          $volume = Get-Volume -DriveLetter E
+          if ($volume.FileSystem -ne 'NTFS' -or !(Test-Path -LiteralPath 'E:\ANOMALIAZ\Builds' -PathType Container)) { throw 'The expected ANOMALIA NTFS volume is missing' }
+          if (@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue).Count) { throw 'Close the active Unreal or ANOMALIA session before repairing E:' }
+          $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+          $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+          if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'CHKDSK requires an elevated Windows account; the runner is not elevated' }
+          @('N','N') | & "$env:SystemRoot\System32\chkdsk.exe" E: /offlinescanandfix
+          $code = $LASTEXITCODE
+          Write-Host "CHKDSK_OFFLINE_EXIT=$code"
+          if ($code -notin @(0,1)) { throw "CHKDSK did not confirm a repair (exit $code)" }
       - name: Verify volume health after repair
         if: always()
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
