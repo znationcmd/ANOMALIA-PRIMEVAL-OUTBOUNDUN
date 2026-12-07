@@ -1,0 +1,37 @@
+name: Repair ANOMALIA E filesystem offline
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-e-offline-repair.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  repair-volume:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 45
+    steps:
+      - name: Run offline NTFS repair if E can be locked
+        shell: cmd
+        run: |
+          if /I not "%RUNNER_NAME%"=="ANOMALIA-PC" exit /b 1
+          if /I not "%COMPUTERNAME%"=="CMD" exit /b 1
+          if not exist "E:\ANOMALIAZ\Builds\" exit /b 1
+          echo Checking locked NTFS volume E: with CHKDSK offline repair
+          (echo N& echo N) | chkdsk E: /offlinescanandfix
+          set "SKARVIK_REPAIR_RC=%ERRORLEVEL%"
+          echo SKARVIK_REPAIR_EXIT=%SKARVIK_REPAIR_RC%
+          exit /b %SKARVIK_REPAIR_RC%
+      - name: Verify volume health after repair
+        if: always()
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
+          $volume = Get-Volume -DriveLetter E
+          $ntfs = Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter = 'E:'"
+          $volume | Select-Object HealthStatus,OperationalStatus,SizeRemaining | Format-List
+          Write-Host "E_DIRTY_AFTER=$($ntfs.DirtyBitSet)"
+          if ($ntfs.DirtyBitSet -isnot [bool] -or $ntfs.DirtyBitSet -or $volume.HealthStatus -ne 'Healthy') { throw 'E: is not confirmed healthy after repair' }
