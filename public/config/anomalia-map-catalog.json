@@ -1848,9 +1848,51 @@
         ],
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "deepwater-oil-rigz-v1",
+      "displayName": "DEEPWATER OIL RIG’Z",
+      "widthKm": 4,
+      "heightKm": 4,
+      "areaKm2": 16,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "deepwater-oil-rigz-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_DEEPWATER_OIL_RIGZ",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "open-ocean-offshore-platform",
+      "targetLocalities": 0,
+      "allowProceduralTerrain": false,
+      "deepwaterOilRigzCampaign": {
+        "inspiration": "Silhouette semi-submersible inspirée de Deepwater Horizon, avec une plateforme et un incident fictifs.",
+        "dimensionsScope": "La zone inclut la mer autour de la plateforme. L’exploration principale se fait sur plusieurs ponts.",
+        "locations": [
+          "Hélipont et passerelle extérieure",
+          "Quartiers d’équipage et infirmerie",
+          "Pont de forage et grues",
+          "Salle de contrôle et galeries techniques",
+          "Embarcadère et canots de sauvetage"
+        ],
+        "gameplay": [
+          "Accès par bateau ou hélicoptère",
+          "Survie contre les infectés en intérieur",
+          "Raccourcis par escaliers, échelles et passerelles",
+          "Tempête et pannes d’éclairage"
+        ],
+        "quest": {
+          "name": "Dernier signal au large",
+          "steps": [
+            "Rétablir l’éclairage de secours",
+            "Récupérer le journal de bord dans la salle de contrôle",
+            "Relancer la balise et rejoindre les canots"
+          ]
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 70,
+  "mapCount": 71,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
