@@ -1936,9 +1936,93 @@
           }
         ]
       }
+    },
+    {
+      "id": "the-cursed-ship-damnedz-v1",
+      "displayName": "THE CURSED SHIP DAMNED’Z",
+      "widthKm": 30,
+      "heightKm": 30,
+      "areaKm2": 900,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "the-cursed-ship-damnedz-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_THE_CURSED_SHIP_DAMNEDZ",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "haunted-coastal-archipelago",
+      "targetLocalities": 0,
+      "allowProceduralTerrain": false,
+      "cursedShipCampaign": {
+        "dimensionsScope": "La superficie couvre le littoral, les îles et la mer. Le navire est entièrement explorable sur dix ponts.",
+        "decks": [
+          {
+            "number": 1,
+            "name": "Cales inondées"
+          },
+          {
+            "number": 2,
+            "name": "Salle des machines"
+          },
+          {
+            "number": 3,
+            "name": "Pont des véhicules"
+          },
+          {
+            "number": 4,
+            "name": "Infirmerie de quarantaine"
+          },
+          {
+            "number": 5,
+            "name": "Cabines de l’équipage"
+          },
+          {
+            "number": 6,
+            "name": "Cabines des passagers"
+          },
+          {
+            "number": 7,
+            "name": "Grand salon et théâtre"
+          },
+          {
+            "number": 8,
+            "name": "Pont promenade"
+          },
+          {
+            "number": 9,
+            "name": "Pont des canots"
+          },
+          {
+            "number": 10,
+            "name": "Passerelle de commandement"
+          }
+        ],
+        "regions": [
+          "Port abandonné et docks",
+          "Îles brumeuses et refuges",
+          "Phare désaffecté",
+          "Cimetière d’épaves",
+          "Navire hanté"
+        ],
+        "multiplayer": [
+          "Ravitailler les refuges depuis les îles et le port",
+          "Coopérer pour explorer les ponts hantés ou emprunter des raccourcis à travers les coursives",
+          "Survivre aux infectés à terre et à bord, ainsi qu’aux apparitions liées à la cloche du navire"
+        ],
+        "quest": {
+          "name": "La Dernière Traversée",
+          "steps": [
+            "Récupérer le registre d’embarquement dans les archives du port",
+            "Réparer la lanterne du phare pour repérer le navire dans la brume",
+            "Recouper les derniers appels radio avec le journal de bord",
+            "Ouvrir la cale scellée et découvrir ce qui retient les passagers à bord"
+          ],
+          "repeatable": true
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 71,
+  "mapCount": 72,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
