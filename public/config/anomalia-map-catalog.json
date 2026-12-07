@@ -1560,9 +1560,46 @@
         },
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "resident-biohazard-v1",
+      "displayName": "RESIDENT BIOHAZARD",
+      "widthKm": 15,
+      "heightKm": 15,
+      "areaKm2": 225,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "resident-biohazard-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_RESIDENT_BIOHAZARD",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "dense-quarantined-city-industrial-outskirts",
+      "allowProceduralTerrain": true,
+      "survivalHorrorCampaign": {
+        "city": "Veyrac",
+        "quest": "Dernier Convoi",
+        "zones": [
+          "Hôpital du Belvédère",
+          "Gare de Veyrac",
+          "Réseau d’égouts",
+          "Laboratoire souterrain du Méridien"
+        ],
+        "progression": [
+          "Rétablir le courant de la gare",
+          "Retrouver les journaux de quarantaine",
+          "Ouvrir les accès au sous-sol",
+          "Rejoindre le convoi d’évacuation"
+        ],
+        "mechanics": [
+          "Bâtiments visitables et raccourcis à déverrouiller",
+          "Munitions et soins rares",
+          "Infectés et refuges"
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 65,
+  "mapCount": 66,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
