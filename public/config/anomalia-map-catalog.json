@@ -1458,9 +1458,9 @@
     {
       "id": "the-moon-noctelys-v1",
       "displayName": "THE MOON NOCTÉLYS",
-      "widthKm": 12,
-      "heightKm": 12,
-      "areaKm2": 144,
+      "widthKm": 25,
+      "heightKm": 25,
+      "areaKm2": 625,
       "independentWorld": true,
       "serverSelectable": false,
       "saveNamespace": "the-moon-noctelys-v1",
