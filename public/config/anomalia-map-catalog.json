@@ -1866,13 +1866,14 @@
       "allowProceduralTerrain": false,
       "deepwaterOilRigzCampaign": {
         "inspiration": "Silhouette semi-submersible inspirée de Deepwater Horizon, avec une plateforme et un incident fictifs.",
-        "dimensionsScope": "La zone inclut la mer autour de la plateforme. L’exploration principale se fait sur plusieurs ponts.",
+        "dimensionsScope": "Secteur maritime de 4 × 4 km. La plateforme forme un complexe à six ponts principaux, avec deux ailes reliées par des passerelles, des zones extérieures et un secteur immergé.",
         "locations": [
-          "Hélipont et passerelle extérieure",
-          "Quartiers d’équipage et infirmerie",
-          "Pont de forage et grues",
-          "Salle de contrôle et galeries techniques",
-          "Embarcadère et canots de sauvetage"
+          "Hélipont, grues et poste de vigie",
+          "Pont de forage et passerelles entre les deux ailes",
+          "Quartiers d’équipage, cuisines et infirmerie",
+          "Salle de contrôle, ateliers et galeries de maintenance",
+          "Pont inférieur, embarcadère et canots",
+          "Pont submergé et caissons d’inspection"
         ],
         "gameplay": [
           "Accès par bateau ou hélicoptère",
@@ -1888,7 +1889,27 @@
             "Relancer la balise et rejoindre les canots"
           ]
         },
-        "implementationStatus": "planned"
+        "implementationStatus": "planned",
+        "multiplayer": {
+          "mode": "Survie persistante en coopération ou entre groupes rivaux",
+          "gameplay": [
+            "L’eau potable, les soins et les batteries se partagent ou se disputent, avec plusieurs itinéraires de ravitaillement.",
+            "Les groupes peuvent abriter leur matériel dans les quartiers d’équipage et organiser des expéditions vers les ponts infectés.",
+            "Les pannes, la houle et les mouvements d’infectés modifient les itinéraires entre les ponts.",
+            "La quête secrète est rejouable et sa découverte ne bloque pas la progression des autres groupes."
+          ]
+        },
+        "secret": {
+          "name": "Le Pont fantôme",
+          "clues": [
+            "Un plan incomplet de la plateforme dans la salle de contrôle",
+            "Un journal de maintenance qui mentionne un ascenseur desservant un étage absent du plan",
+            "Un enregistrement dans les quartiers d’équipage qui situe la galerie de secours"
+          ],
+          "access": "Les groupes peuvent coordonner la remise sous tension depuis deux ailes. Une galerie de secours permet aussi de rejoindre le pont par un parcours plus long.",
+          "discovery": "Un ancien refuge étanche a été transformé en laboratoire clandestin. Ses enregistrements révèlent pourquoi l’équipage a condamné le pont.",
+          "reward": "Archives de l’incident et accès à un raccourci vers l’embarcadère, sans avantage permanent exclusif."
+        }
       }
     }
   ],
