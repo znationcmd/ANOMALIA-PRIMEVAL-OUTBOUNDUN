@@ -1395,9 +1395,9 @@
       "widthKm": 45,
       "heightKm": 45,
       "areaKm2": 2025,
-      "independentWorld": true,
+      "independentWorld": false,
       "serverSelectable": false,
-      "saveNamespace": "velthera-v1",
+      "saveNamespace": "nevor-v1",
       "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_VELTHERA",
       "catalogueClass": "future-planned-or-in-development",
       "validation": "catalog-planned",
@@ -1407,7 +1407,7 @@
       "questAccess": {
         "id": "velthera-derniere-frequence",
         "name": "La Dernière Fréquence",
-        "originMapId": "albatros-v1",
+        "originMapId": "nevor-v1",
         "portalSite": "Observatoire des Marées",
         "suit": {
           "name": "Combinaison H-7",
@@ -1429,10 +1429,34 @@
           "Oxygène limité"
         ],
         "implementationStatus": "planned"
-      }
+      },
+      "parentMapId": "nevor-v1",
+      "accessMode": "quest-portal-only"
+    },
+    {
+      "id": "nevor-v1",
+      "displayName": "NÉVOR",
+      "widthKm": 45,
+      "heightKm": 45,
+      "areaKm2": 2025,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "nevor-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_NEVOR",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "arctic-island",
+      "allowProceduralTerrain": true,
+      "linkedWorlds": [
+        {
+          "mapId": "velthera-v1",
+          "accessMode": "quest-portal-only",
+          "questId": "velthera-derniere-frequence"
+        }
+      ]
     }
   ],
-  "mapCount": 63,
+  "mapCount": 64,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
