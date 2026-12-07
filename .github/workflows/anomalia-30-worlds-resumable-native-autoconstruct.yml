@@ -197,7 +197,7 @@ jobs:
           Write-Host ('Using existing catalog editor module ' + $module)
       - name: Generate and reopen catalog worlds
         env:
-          ANOMALIA_CATALOG_MAP_IDS: ${{ github.event_name == 'push' && 'the-moon-noctelys-v1 resident-biohazard-v1' || inputs.maps }}
+          ANOMALIA_CATALOG_MAP_IDS: ${{ github.event_name == 'push' && 'nightz-of-the-dead-v1 the-moon-noctelys-v1 resident-biohazard-v1' || inputs.maps }}
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
