@@ -1,0 +1,37 @@
+name: Check E online and identify separate backup storage
+on:
+  push:
+    branches: [ops/native-map-availability-audit]
+    paths: [.github/workflows/anomalia-e-online-volume-check.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  storage-check:
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 30
+    steps:
+      - name: Inventory physical disks and scan NTFS without forcing dismount
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
+          Get-Disk | Select-Object Number,BusType,HealthStatus,OperationalStatus,Size | Format-Table
+          foreach ($part in (Get-Partition | Where-Object DriveLetter)) {
+            Get-Volume -DriveLetter $part.DriveLetter -ErrorAction SilentlyContinue |
+              Select-Object @{n='Disk';e={$part.DiskNumber}},DriveLetter,FileSystem,HealthStatus,OperationalStatus,SizeRemaining |
+              Format-List
+          }
+          $volume = Get-Volume -DriveLetter E -ErrorAction Stop
+          if ($volume.FileSystem -ne 'NTFS' -or !(Test-Path -LiteralPath 'E:\ANOMALIAZ\Builds' -PathType Container)) { throw 'Expected ANOMALIA NTFS volume not found' }
+          $before = Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter = 'E:'"
+          Write-Host "E_DIRTY_BEFORE=$($before.DirtyBitSet)"
+          & chkdsk.exe E: /scan /forceofflinefix
+          $scanExit = $LASTEXITCODE
+          Write-Host "E_SCAN_EXIT=$scanExit"
+          Get-Volume -DriveLetter E | Select-Object HealthStatus,OperationalStatus | Format-List
+          $after = Get-CimInstance -ClassName Win32_Volume -Filter "DriveLetter = 'E:'"
+          Write-Host "E_DIRTY_AFTER=$($after.DirtyBitSet)"
+          if ($scanExit -ne 0 -or $after.DirtyBitSet -isnot [bool] -or $after.DirtyBitSet) { throw 'E: scan did not confirm a clean NTFS volume' }
