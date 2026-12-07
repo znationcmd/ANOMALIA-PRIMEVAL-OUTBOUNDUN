@@ -1647,9 +1647,44 @@
         },
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "nightz-of-the-dead-v1",
+      "displayName": "NIGHT’Z OF THE DEAD",
+      "widthKm": 20,
+      "heightKm": 20,
+      "areaKm2": 400,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "nightz-of-the-dead-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_NIGHTZ_OF_THE_DEAD",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "dark-conifer-forest-and-abandoned-villages",
+      "allowProceduralTerrain": true,
+      "nightzCampaign": {
+        "dayNightCycle": {
+          "dayStartHour": 11,
+          "nightStartHour": 13,
+          "dayHours": 2,
+          "nightHours": 22,
+          "clock": "in-game"
+        },
+        "locations": [
+          "Hameau des Veilleurs",
+          "Relais des Pins Noirs",
+          "Gare de la Dernière Veille"
+        ],
+        "gameplay": [
+          "Sorties de ravitaillement pendant le court jour",
+          "Infectés plus actifs la nuit",
+          "Refuges éclairés par des générateurs"
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 67,
+  "mapCount": 68,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,

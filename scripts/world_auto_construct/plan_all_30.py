@@ -226,7 +226,7 @@ def make_plan(spec,sampler=None):
         "allowProceduralTerrain":spec.get("allowProceduralTerrain",False),
         **({"horrorLayout":horror} if horror else {}),
         **({"moonlightLayout":spec["moonlightLayout"]} if "moonlightLayout" in spec else {}),
-        **({key: spec[key] for key in ("questAccess", "linkedWorlds", "parentMapId", "accessMode", "saveNamespace", "lunarCampaign", "survivalHorrorCampaign", "risenzFallCampaign") if key in spec}),
+        **({key: spec[key] for key in ("questAccess", "linkedWorlds", "parentMapId", "accessMode", "saveNamespace", "lunarCampaign", "survivalHorrorCampaign", "risenzFallCampaign", "nightzCampaign") if key in spec}),
         "architectureThemeVerified":False,
         "seed":seed,"requestedLocalities":density(spec),"proposedLocalities":len(sites),
         "unplacedBecauseNoDryGround":unplaced,"minimumSiteSpacingMeters":round(spacing,1),
