@@ -208,6 +208,48 @@ def road_graph(sites):
                                       a["northMeters"]-b["northMeters"]),1),
             "terrainSlopeVerified":False,"asphaltPhysicallyBuilt":False,"navigableInVehicle":False})
     return routes
+def offshore_layout(spec, width, height):
+    campaign = spec.get("deepwaterOilRigzCampaign")
+    if not campaign:
+        return {}
+    # Positions are metres from the south-west corner of the world.
+    destinations = [
+        ("platform", 10100, 10400),
+        ("port", 2800, 3600),
+        ("weather-platform", 6200, 12700),
+        ("production-platform", 15500, 8500),
+        ("north-islands", 10600, 17100),
+        ("wreck-channel", 15100, 13900),
+    ]
+    if any(not (0 < east < width and 0 < north < height)
+           for _, east, north in destinations):
+        raise ValueError("Offshore destination lies outside " + spec["id"])
+    by_id = {key: (east, north) for key, east, north in destinations}
+    routes = [
+        ("port", "platform"),
+        ("port", "weather-platform"),
+        ("weather-platform", "platform"),
+        ("weather-platform", "north-islands"),
+        ("north-islands", "wreck-channel"),
+        ("wreck-channel", "production-platform"),
+        ("production-platform", "platform"),
+    ]
+    return {
+        "deepwaterOilRigzCampaign": campaign,
+        "offshoreLayout": {
+            "destinations": [
+                {"id": key, "eastMeters": east, "northMeters": north}
+                for key, east, north in destinations
+            ],
+            "boatRoutes": [
+                {"from": origin, "to": target,
+                 "straightLineMeters": round(math.dist(by_id[origin], by_id[target]), 1)}
+                for origin, target in routes
+            ],
+            "navigationVerifiedInUnreal": False,
+        },
+    }
+
 def make_plan(spec,sampler=None):
     sites,unplaced,spacing,(width,height),environment,seed=site_plan(spec,sampler)
     horror=spec.get("horrorLayout")
@@ -227,6 +269,7 @@ def make_plan(spec,sampler=None):
         **({"horrorLayout":horror} if horror else {}),
         **({"moonlightLayout":spec["moonlightLayout"]} if "moonlightLayout" in spec else {}),
         **({key: spec[key] for key in ("questAccess", "linkedWorlds", "parentMapId", "accessMode", "saveNamespace", "lunarCampaign", "survivalHorrorCampaign", "risenzFallCampaign", "nightzCampaign", "galaxyzCampaign", "conjuringzCampaign") if key in spec}),
+        **offshore_layout(spec, width, height),
         "architectureThemeVerified":False,
         "seed":seed,"requestedLocalities":density(spec),"proposedLocalities":len(sites),
         "unplacedBecauseNoDryGround":unplaced,"minimumSiteSpacingMeters":round(spacing,1),
