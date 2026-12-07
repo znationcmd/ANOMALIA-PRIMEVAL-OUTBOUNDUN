@@ -1801,9 +1801,56 @@
           }
         ]
       }
+    },
+    {
+      "id": "the-conjuringz-v1",
+      "displayName": "THE CONJURING’Z",
+      "widthKm": 10,
+      "heightKm": 10,
+      "areaKm2": 100,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "the-conjuringz-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_THE_CONJURINGZ",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "misty-rural-valley-and-old-estates",
+      "settlementTypes": [
+        "village"
+      ],
+      "targetLocalities": 5,
+      "allowProceduralTerrain": true,
+      "conjuringzCampaign": {
+        "locations": [
+          "Village de Rochebrume",
+          "Manoir des Ormes",
+          "Ferme du Puits Clos",
+          "Chapelle de la Veille",
+          "Ancien pensionnat du Val"
+        ],
+        "atmosphere": [
+          "Brouillard dans la vallée",
+          "Orages nocturnes",
+          "Manifestations à l’intérieur des bâtiments"
+        ],
+        "quest": {
+          "name": "La Chambre condamnée",
+          "steps": [
+            "Interroger les habitants de Rochebrume et relever les heures des manifestations",
+            "Recouper les enregistrements de la ferme et les archives de la chapelle",
+            "Trouver l’accès à la chambre scellée et identifier l’origine des apparitions"
+          ]
+        },
+        "mechanics": [
+          "Indices sonores et visuels",
+          "Portes et pièces à déverrouiller",
+          "Manifestations qui changent après la tombée de la nuit"
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 69,
+  "mapCount": 70,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
