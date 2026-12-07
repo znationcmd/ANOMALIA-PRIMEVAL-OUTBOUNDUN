@@ -3,6 +3,7 @@ on:
   push:
     branches: [ops/native-map-availability-audit]
     paths: [.github/workflows/skarvik-repair-e-volume.yml]
+  workflow_dispatch:
 permissions: {}
 concurrency:
   group: anomalia-ue5-native-host
@@ -18,6 +19,7 @@ jobs:
           if /I not "%RUNNER_NAME%"=="ANOMALIA-PC" exit /b 1
           if /I not "%COMPUTERNAME%"=="CMD" exit /b 1
           if not exist "E:\ANOMALIAZ\Builds\" exit /b 1
+          echo Checking locked NTFS volume E: with CHKDSK offline repair
           (echo N& echo N) | chkdsk E: /offlinescanandfix
           set "SKARVIK_REPAIR_RC=%ERRORLEVEL%"
           echo SKARVIK_REPAIR_EXIT=%SKARVIK_REPAIR_RC%
