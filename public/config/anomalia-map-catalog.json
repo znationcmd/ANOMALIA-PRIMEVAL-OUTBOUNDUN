@@ -1388,9 +1388,51 @@
       "catalogueClass": "future-planned-or-in-development",
       "validation": "catalog-planned",
       "allowProceduralTerrain": true
+    },
+    {
+      "id": "velthera-v1",
+      "displayName": "VÉLTHÉRA",
+      "widthKm": 45,
+      "heightKm": 45,
+      "areaKm2": 2025,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "velthera-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_VELTHERA",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "hostile-extraterrestrial-basalt-saline-basin",
+      "targetLocalities": 0,
+      "allowProceduralTerrain": true,
+      "questAccess": {
+        "id": "velthera-derniere-frequence",
+        "name": "La Dernière Fréquence",
+        "originMapId": "albatros-v1",
+        "portalSite": "Observatoire des Marées",
+        "suit": {
+          "name": "Combinaison H-7",
+          "components": [
+            "Enveloppe étanche",
+            "Recycleur d’oxygène",
+            "Cellule thermique"
+          ]
+        },
+        "progression": [
+          "Récupérer les composants de la combinaison",
+          "Fabriquer et équiper la combinaison H-7",
+          "Synchroniser les trois balises de l’observatoire",
+          "Franchir le portail vers VÉLTHÉRA"
+        ],
+        "hazards": [
+          "Atmosphère irrespirable",
+          "Tempêtes de poussière saline",
+          "Oxygène limité"
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 62,
+  "mapCount": 63,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
