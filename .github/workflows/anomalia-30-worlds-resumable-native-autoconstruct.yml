@@ -197,7 +197,7 @@ jobs:
           Write-Host ('Using existing catalog editor module ' + $module)
       - name: Generate and reopen catalog worlds
         env:
-          ANOMALIA_CATALOG_MAP_IDS: ${{ github.event_name == 'push' && 'from-v1 moonlight-dimension-v1' || inputs.maps }}
+          ANOMALIA_CATALOG_MAP_IDS: ${{ github.event_name == 'push' && 'albatros-v1' || inputs.maps }}
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         working-directory: catalog-native-${{ github.run_id }}-${{ github.run_attempt }}
         run: |

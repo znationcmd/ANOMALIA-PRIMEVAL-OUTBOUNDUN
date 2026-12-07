@@ -1374,9 +1374,23 @@
           "eclipse": "La brume réduit la visibilité. Les zombies restent des ennemis physiques, tandis que les apparitions continuent de signaler des indices."
         }
       }
+    },
+    {
+      "id": "albatros-v1",
+      "displayName": "ALBATROS",
+      "widthKm": 45,
+      "heightKm": 45,
+      "areaKm2": 2025,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "albatros-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_ALBATROS",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "allowProceduralTerrain": true
     }
   ],
-  "mapCount": 61,
+  "mapCount": 62,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
