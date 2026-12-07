@@ -1852,21 +1852,21 @@
     {
       "id": "deepwater-oil-rigz-v1",
       "displayName": "DEEPWATER OIL RIG’Z",
-      "widthKm": 4,
-      "heightKm": 4,
-      "areaKm2": 16,
+      "widthKm": 20,
+      "heightKm": 20,
+      "areaKm2": 400,
       "independentWorld": true,
       "serverSelectable": false,
       "saveNamespace": "deepwater-oil-rigz-v1",
       "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_DEEPWATER_OIL_RIGZ",
       "catalogueClass": "future-planned-or-in-development",
       "validation": "catalog-planned",
-      "terrainBiome": "open-ocean-offshore-platform",
+      "terrainBiome": "offshore-industrial-archipelago-and-coast",
       "targetLocalities": 0,
       "allowProceduralTerrain": false,
       "deepwaterOilRigzCampaign": {
         "inspiration": "Silhouette semi-submersible inspirée de Deepwater Horizon, avec une plateforme et un incident fictifs.",
-        "dimensionsScope": "Secteur maritime de 4 × 4 km. La plateforme forme un complexe à six ponts principaux, avec deux ailes reliées par des passerelles, des zones extérieures et un secteur immergé.",
+        "dimensionsScope": "Zone maritime et côtière de 20 × 20 km (400 km²). La plateforme principale conserve ses six ponts et sert de point central à plusieurs secteurs accessibles par voie maritime.",
         "locations": [
           "Hélipont, grues et poste de vigie",
           "Pont de forage et passerelles entre les deux ailes",
@@ -1896,7 +1896,9 @@
             "L’eau potable, les soins et les batteries se partagent ou se disputent, avec plusieurs itinéraires de ravitaillement.",
             "Les groupes peuvent abriter leur matériel dans les quartiers d’équipage et organiser des expéditions vers les ponts infectés.",
             "Les pannes, la houle et les mouvements d’infectés modifient les itinéraires entre les ponts.",
-            "La quête secrète est rejouable et sa découverte ne bloque pas la progression des autres groupes."
+            "La quête secrète est rejouable et sa découverte ne bloque pas la progression des autres groupes.",
+            "Plusieurs boucles de ravitaillement par bateau relient la côte, les îles et les installations, avec des étapes abritées le long des trajets.",
+            "Les pontons secondaires offrent des accès de repli si un groupe contrôle le port principal. La houle influence le choix des chenaux."
           ]
         },
         "secret": {
@@ -1904,12 +1906,35 @@
           "clues": [
             "Un plan incomplet de la plateforme dans la salle de contrôle",
             "Un journal de maintenance qui mentionne un ascenseur desservant un étage absent du plan",
-            "Un enregistrement dans les quartiers d’équipage qui situe la galerie de secours"
+            "Un enregistrement dans les quartiers d’équipage qui situe la galerie de secours",
+            "Les archives du port et un journal de la plateforme satellite permettent de recouper l’histoire du pont."
           ],
           "access": "Les groupes peuvent coordonner la remise sous tension depuis deux ailes. Une galerie de secours permet aussi de rejoindre le pont par un parcours plus long.",
           "discovery": "Un ancien refuge étanche a été transformé en laboratoire clandestin. Ses enregistrements révèlent pourquoi l’équipage a condamné le pont.",
           "reward": "Archives de l’incident et accès à un raccourci vers l’embarcadère, sans avantage permanent exclusif."
-        }
+        },
+        "regions": [
+          {
+            "name": "Plateforme principale",
+            "role": "Refuge, ateliers, échanges et recherche du Pont fantôme."
+          },
+          {
+            "name": "Port industriel et côte",
+            "role": "Départs à terre, récupération de carburant, pièces navales et zones de repli."
+          },
+          {
+            "name": "Deux plateformes satellites",
+            "role": "Une station météo fournit les fenêtres de navigation. Un ancien site de production abrite des ateliers et des infectés."
+          },
+          {
+            "name": "Îles du Nord",
+            "role": "Eau douce, pêche, abris et points d’observation."
+          },
+          {
+            "name": "Chenal des épaves",
+            "role": "Cargos visitables en surface et épaves immergées avec équipement de plongée et cargaisons à récupérer."
+          }
+        ]
       }
     }
   ],
