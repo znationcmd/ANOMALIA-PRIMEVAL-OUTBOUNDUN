@@ -1597,9 +1597,59 @@
         ],
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "risenz-fall-v1",
+      "displayName": "Risen’z Fall",
+      "widthKm": 30,
+      "heightKm": 30,
+      "areaKm2": 900,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "risenz-fall-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_RISENZ_FALL",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "post-collapse-flooded-valley-and-forested-highlands",
+      "allowProceduralTerrain": true,
+      "risenzFallCampaign": {
+        "locations": [
+          {
+            "name": "Basse-Rive",
+            "description": "Quartiers inondés, stations de pompage et rues coupées"
+          },
+          {
+            "name": "Les Hautes Veilles",
+            "description": "Villages refuges et sentiers forestiers au-dessus de la vallée"
+          },
+          {
+            "name": "Barrage de Sombreval",
+            "description": "Ouvrage endommagé qui relie les rives et abrite les vannes"
+          },
+          {
+            "name": "Gare des Forges",
+            "description": "Gare de fret abandonnée et accès au réseau de maintenance"
+          }
+        ],
+        "atmosphere": [
+          "Pluie froide",
+          "Brouillard dans les quartiers bas",
+          "Sirènes intermittentes",
+          "Infectés dans les zones abandonnées"
+        ],
+        "quest": {
+          "name": "La Dernière Sirène",
+          "steps": [
+            "Retrouver les relevés de crue à la gare",
+            "Rétablir l’alimentation des pompes",
+            "Abaisser l’eau pour rouvrir le passage vers les villages refuges"
+          ]
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 66,
+  "mapCount": 67,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
