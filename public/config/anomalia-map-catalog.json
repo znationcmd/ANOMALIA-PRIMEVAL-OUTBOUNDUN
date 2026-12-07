@@ -1477,7 +1477,42 @@
             "id": "astree",
             "name": "L’Astrée",
             "type": "ship-interior",
-            "startingLocation": "Salle des capsules cryogéniques"
+            "startingLocation": "Salle des capsules cryogéniques",
+            "layout": {
+              "scale": "compact-interior",
+              "exploration": "vertical-multi-deck",
+              "decks": [
+                {
+                  "id": "upper",
+                  "areas": [
+                    "Passerelle",
+                    "Communications"
+                  ]
+                },
+                {
+                  "id": "middle",
+                  "areas": [
+                    "Salle cryogénique",
+                    "Quartiers",
+                    "Infirmerie"
+                  ]
+                },
+                {
+                  "id": "lower",
+                  "areas": [
+                    "Hangar de la navette",
+                    "Salle des machines",
+                    "Maintenance"
+                  ]
+                }
+              ],
+              "connections": [
+                "Escaliers",
+                "Échelles",
+                "Ascenseurs",
+                "Gaines de maintenance"
+              ]
+            }
           },
           {
             "id": "noctelys-surface",
@@ -1490,7 +1525,20 @@
               "Relais des Cratères",
               "Laboratoire sous la glace"
             ],
-            "enemy": "Infectés en combinaison spatiale"
+            "enemy": "Infectés en combinaison spatiale",
+            "layout": {
+              "exploration": "long-outdoor-traversals",
+              "landmarks": [
+                "Pipelines entre les bases",
+                "Champs de cratères",
+                "Sas pressurisés"
+              ],
+              "traversal": [
+                "Suivre les pipelines en surface",
+                "Contourner les grands cratères",
+                "Franchir les petites coupures par des sauts plus hauts et plus longs en faible gravité"
+              ]
+            }
           }
         ],
         "quest": {
