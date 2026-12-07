@@ -52,7 +52,7 @@ jobs:
           const names=new Set(rows.filter(t=>t.state==='Success').map(t=>t.fullTestPath));
           if(rows.length<26||rows.some(t=>t.state!=='Success')||!names.has('Anomalia.Native.VehicleKeyPartsCargoAndRecovery')||!names.has('Anomalia.Native.TacticalMovement.SpeedLoadFatigueAndCrouch'))throw Error('Current native regression suite incomplete or failed');
           console.log('NATIVE_TESTS_PASSED '+rows.length);
-          const reportFile=path.join(dir,'drive-report.json'),map='/Game/Anomalia/CharacterTests/E39Resume_40587487588/ANOMALIA_E39DriveReview_v1';
+          const reportFile=path.join(dir,'drive-report.json'),map='/Game/Dev/Tests/Characters/E39Resume_40587487588/ANOMALIA_E39DriveReview_v1';
           await runOwned('physical-drive',path.join(engine,'Engine/Binaries/Win64/UnrealEditor.exe'),[project,map+'?AnomaliaServerId=chaos-smoke-cargofix-'+process.env.GITHUB_RUN_ID,'-game','-d3d11','-sm5','-windowed','-ResX=1280','-ResY=720','-unattended','-nosound','-nosplash','-AnomaliaChaosProbe='+reportFile,'-ini:Engine:[ConsoleVariables]:p.Vehicle.DisableConstraintSuspension=1','-ini:Engine:[/Script/Engine.PhysicsSettings]:bTickPhysicsAsync=True','-ini:Engine:[/Script/Engine.PhysicsSettings]:AsyncFixedTimeStepSize=0.008333333333333333','-abslog='+path.join(dir,'drive.log')],900000);
           const d=JSON.parse(fs.readFileSync(reportFile,'utf8').replace(/^\uFEFF/,''));
           console.log(JSON.stringify({state:d.state,error:d.error,checks:d.checks,samples:d.physicsSamples?.length},null,2));

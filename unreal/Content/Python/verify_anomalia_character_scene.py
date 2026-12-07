@@ -6,7 +6,7 @@ import uuid
 import unreal
 
 ROOT = "/Game/Anomalia/Characters"
-MAP = "/Game/Anomalia/CharacterTests/L_Anomalia_Characters"
+MAP = "/Game/Dev/Tests/Characters/L_Anomalia_Characters"
 NAMES = ("Manny", "Quinn", "Survival")
 SURVIVAL = "/Game/Survival_Character/Meshes/Modular_Parts/SK_Survival_Character_"
 GARMENTS = {"Jacket": ("jacket_mesh", "Jacket"), "Pants": ("pants_mesh", "Jeans"),
@@ -26,7 +26,7 @@ def main():
     try:
         require(os.environ.get("ANOMALIA_CREATE_TEST_SCENE") == "1", "Explicit scene creation mode required")
         require(not unreal.EditorAssetLibrary.does_asset_exist(MAP), "Existing map preserved: " + MAP)
-        gm_path = "/Game/Anomalia/CharacterTests/GM_Anomalia_CharacterTests"
+        gm_path = "/Game/Dev/Tests/Characters/GM_Anomalia_CharacterTests"
         require(not unreal.EditorAssetLibrary.does_asset_exist(gm_path), "Existing test GameMode preserved")
         classes = {n: unreal.EditorAssetLibrary.load_blueprint_class(ROOT + "/BP_Anomalia_" + n) for n in NAMES}
         require(all(classes.values()), "All three test Blueprints must already exist")

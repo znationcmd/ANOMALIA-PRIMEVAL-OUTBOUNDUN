@@ -264,7 +264,7 @@ def tick(delta):
 
 try:
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
-    ROOT="/Game/Anomalia/CharacterTests/SurvivalPlayable_"+os.environ["GITHUB_RUN_ID"]
+    ROOT="/Game/Dev/Tests/Characters/SurvivalPlayable_"+os.environ["GITHUB_RUN_ID"]
     MAP=ROOT+"/L_Survival_Playtest"
     PAWN=ROOT+"/BP_Survival_Playtest"
     GM=ROOT+"/GM_Survival_Playtest"

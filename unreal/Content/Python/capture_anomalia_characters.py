@@ -114,7 +114,7 @@ def tick(delta):
 
 try:
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
-    if not unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level("/Game/Anomalia/CharacterTests/L_Anomalia_Characters"):
+    if not unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level("/Game/Dev/Tests/Characters/L_Anomalia_Characters"):
         raise RuntimeError("Saved character test map missing")
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)

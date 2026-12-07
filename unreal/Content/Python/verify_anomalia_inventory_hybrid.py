@@ -8,7 +8,7 @@ import traceback
 import unreal
 
 OUT=Path(os.environ['ANOMALIA_PIE_REPORT']);OUT.mkdir(parents=True,exist_ok=False)
-MAP='/Game/Anomalia/CharacterTests/SurvivalPlayable_40658680443/L_Survival_Playtest'
+MAP='/Game/Dev/Tests/Characters/SurvivalPlayable_40658680443/L_Survival_Playtest'
 SCOPE='inventory-hybrid-'+os.environ['GITHUB_RUN_ID']
 report={'state':'FAILED','engine':unreal.SystemLibrary.get_engine_version(),'map':MAP,'scope':SCOPE,'checks':[],'screenshots':[],'errors':[],
         'input':'actual UMG layout and action relay callbacks; physical mouse/keyboard not tested','multiplayer':False,'installedMainProjectModified':False}

@@ -175,7 +175,7 @@ def tick(delta):
 
 try:
     unreal.EditorPythonScripting.set_keep_python_script_alive(True)
-    require(editor.load_level("/Game/Anomalia/CharacterTests/L_Anomalia_Characters"),"Missing isolated character test map")
+    require(editor.load_level("/Game/Dev/Tests/Characters/L_Anomalia_Characters"),"Missing isolated character test map")
     s["classes"]={n:unreal.EditorAssetLibrary.load_blueprint_class("/Game/Anomalia/Characters/BP_Anomalia_"+n) for n in names}
     require(all(s["classes"].values()),"Test Blueprint classes failed to load before PIE")
     s["jacket"]=unreal.load_asset("/Game/Survival_Character/Meshes/Modular_Parts/SK_Survival_Character_Jacket")

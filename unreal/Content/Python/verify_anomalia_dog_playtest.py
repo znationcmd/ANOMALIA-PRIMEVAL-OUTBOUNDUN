@@ -4,7 +4,7 @@ from pathlib import Path
 import unreal
 OUT=Path(os.environ['ANOMALIA_PIE_REPORT']);OUT.mkdir(parents=True,exist_ok=False)
 RUN=os.environ['GITHUB_RUN_ID'];SCOPE='dog-playtest-'+RUN
-SOURCE='/Game/Anomalia/CharacterTests/SurvivalPlayable_40658680443/L_Survival_Playtest'
+SOURCE='/Game/Dev/Tests/Characters/SurvivalPlayable_40658680443/L_Survival_Playtest'
 FOLDER='/Game/Dev/Tests/Companions/GermanShepherd_'+RUN
 MAP=FOLDER+'/L_Dog_Playtest'
 editor=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
