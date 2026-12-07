@@ -12,10 +12,6 @@ jobs:
     runs-on: [self-hosted, Windows, X64, anomalia-ue5]
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-        with:
-          clean: false
-          persist-credentials: false
       - name: Reopen the exact project used to build the installed game and inspect saved World Partition actors
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
@@ -93,7 +89,8 @@ jobs:
           unreal.log("ANOMALIA_FINAL_SOURCE_MAP_AUDIT="+json.dumps(doc,ensure_ascii=False))
           '@
           [IO.File]::WriteAllText($py,$python,[Text.UTF8Encoding]::new($false))
-          $editor=Join-Path $env:UE_ROOT 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+          $editor='C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+          if(!(Test-Path -LiteralPath $editor -PathType Leaf)){throw 'Unreal Engine 5.8 unavailable'}
           $log=Join-Path $env:RUNNER_TEMP 'installed-skarvik-final-source-map-audit.log'
           & $editor $project "-ExecutePythonScript=$py" -nullrhi -unattended -nopause -nosound -stdout -FullStdOutLogOutput "-abslog=$log"
           if(!(Test-Path $report)){if(Test-Path $log){Get-Content $log -Tail 60};throw 'The Unreal map audit did not write its report'}
