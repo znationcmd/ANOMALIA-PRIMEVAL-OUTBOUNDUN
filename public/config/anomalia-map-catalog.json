@@ -1454,9 +1454,67 @@
           "questId": "velthera-derniere-frequence"
         }
       ]
+    },
+    {
+      "id": "the-moon-noctelys-v1",
+      "displayName": "THE MOON NOCTÉLYS",
+      "widthKm": 12,
+      "heightKm": 12,
+      "areaKm2": 144,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "the-moon-noctelys-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_THE_MOON_NOCTELYS",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "lunar-craters-and-polar-ice",
+      "targetLocalities": 0,
+      "allowProceduralTerrain": true,
+      "lunarCampaign": {
+        "startZone": "astree",
+        "zones": [
+          {
+            "id": "astree",
+            "name": "L’Astrée",
+            "type": "ship-interior",
+            "startingLocation": "Salle des capsules cryogéniques"
+          },
+          {
+            "id": "noctelys-surface",
+            "name": "Surface de Noctélys",
+            "type": "lunar-surface",
+            "gravityScale": 0.165,
+            "oxygenRequired": true,
+            "locations": [
+              "Station de l’Éclipse",
+              "Relais des Cratères",
+              "Laboratoire sous la glace"
+            ],
+            "enemy": "Infectés en combinaison spatiale"
+          }
+        ],
+        "quest": {
+          "id": "les-voix-sous-la-cendre",
+          "name": "Les Voix sous la cendre",
+          "steps": [
+            "Remettre le sas du hangar sous tension",
+            "Réparer la navette et équiper la combinaison pressurisée",
+            "Suivre les balises des capsules jusqu’aux stations lunaires",
+            "Retrouver le journal de l’incident dans le laboratoire sous la glace"
+          ]
+        },
+        "travel": {
+          "unlockAfter": "shuttle-repaired",
+          "bidirectional": true,
+          "unlimited": true,
+          "sharedCharacter": true,
+          "sharedInventory": true
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 64,
+  "mapCount": 65,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
