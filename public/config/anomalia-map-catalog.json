@@ -1682,9 +1682,73 @@
         ],
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "the-forbidden-galaxyz-v1",
+      "displayName": "THE FORBIDDEN GALAXY’Z",
+      "widthKm": 10,
+      "heightKm": 10,
+      "areaKm2": 100,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "the-forbidden-galaxyz-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_THE_FORBIDDEN_GALAXYZ",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "orbital-and-planetary-expeditions",
+      "targetLocalities": 0,
+      "allowProceduralTerrain": false,
+      "galaxyzCampaign": {
+        "dimensionsScope": "Secteur terrestre de départ uniquement",
+        "quest": {
+          "name": "Le Signal interdit",
+          "premierObjectif": "Réparer le vaisseau et rétablir les balises de navigation"
+        },
+        "travel": {
+          "sharedSave": true,
+          "sharedCharacter": true,
+          "sharedInventory": true,
+          "repeatableUnlockedRoutes": true
+        },
+        "destinations": [
+          {
+            "name": "Mercure",
+            "zone": "Avant-poste au bord d’un cratère polaire"
+          },
+          {
+            "name": "Vénus",
+            "zone": "Plateforme flottante dans les nuages"
+          },
+          {
+            "name": "Terre",
+            "zone": "Port spatial abandonné, secteur de départ"
+          },
+          {
+            "name": "Mars",
+            "zone": "Canyon, base enterrée et tempêtes de poussière"
+          },
+          {
+            "name": "Jupiter",
+            "zone": "Station de recherche en orbite"
+          },
+          {
+            "name": "Saturne",
+            "zone": "Station minière au-dessus des anneaux"
+          },
+          {
+            "name": "Uranus",
+            "zone": "Relais orbital isolé"
+          },
+          {
+            "name": "Neptune",
+            "zone": "Observatoire orbital du Signal interdit"
+          }
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 68,
+  "mapCount": 69,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
