@@ -2049,9 +2049,46 @@
         ],
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "the-walking-v1",
+      "displayName": "THE WALKING",
+      "widthKm": 24,
+      "heightKm": 24,
+      "areaKm2": 576,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "the-walking-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_THE_WALKING",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "temperate-forested-river-valley-rural-towns-and-abandoned-highways",
+      "allowProceduralTerrain": true,
+      "walkingCampaign": {
+        "locations": [
+          "Belrive, petite ville coupée en deux par le fleuve",
+          "Les Hautes Terres, fermes isolées et refuges forestiers",
+          "Gare de fret de Montclos et route des convois",
+          "Barrage de la Veille et hameaux de la rive basse"
+        ],
+        "gameplay": [
+          "Des hordes migratrices suivent les grands axes et peuvent couper temporairement les itinéraires de ravitaillement.",
+          "Les groupes entretiennent des refuges et choisissent entre ponts, chemins forestiers et traversées en barque pour rentrer.",
+          "Les routes secondaires et les villages offrent d’autres points de ravitaillement quand un axe principal devient dangereux."
+        ],
+        "quest": {
+          "name": "Le Dernier Relais",
+          "steps": [
+            "Rétablir les relais radio des refuges",
+            "Recouper les signalements pour repérer les déplacements des hordes",
+            "Escorter un convoi de ravitaillement jusqu’au barrage"
+          ]
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 73,
+  "mapCount": 74,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
