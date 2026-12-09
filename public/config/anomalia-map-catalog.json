@@ -2086,9 +2086,48 @@
         },
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "projet-cpz-v1",
+      "displayName": "PROJET C.P.Z",
+      "widthKm": 16,
+      "heightKm": 16,
+      "areaKm2": 256,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "projet-cpz-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_PROJET_CPZ",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "temperate-forested-suburban-districts-and-industrial-outskirts",
+      "allowProceduralTerrain": true,
+      "projetCpzCampaign": {
+        "premise": "Une fête clandestine déborde d’une villa et gagne les rues de la banlieue. À minuit, le courant saute et les premiers infectés traversent la foule.",
+        "visualDirection": "Vêtements techniques urbains aux coupes et écussons originaux, capuches à visière, éclairage de fête et friches industrielles.",
+        "locations": [
+          "Villa de la fête et lotissement des Cèdres",
+          "Zone commerciale et parkings souterrains",
+          "Ancienne usine textile et logements ouvriers",
+          "Collines boisées et relais de secours"
+        ],
+        "multiplayer": [
+          "Les groupes peuvent remettre sous tension sonos et éclairages pour détourner les hordes pendant un ravitaillement.",
+          "Les ateliers de l’usine textile fournissent de quoi réparer et adapter les tenues à la pluie et au froid.",
+          "Les refuges des collines sont reliés à la banlieue par des sentiers et des routes secondaires."
+        ],
+        "quest": {
+          "name": "Après minuit",
+          "steps": [
+            "Récupérer l’enregistrement de la soirée dans la villa",
+            "Rejoindre le parking du centre commercial pendant une diversion",
+            "Rétablir les communications au relais des collines et guider les survivants vers les refuges"
+          ]
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 74,
+  "mapCount": 75,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
