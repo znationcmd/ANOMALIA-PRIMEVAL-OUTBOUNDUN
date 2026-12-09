@@ -2157,9 +2157,39 @@
         },
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "badland-frontline-reforger-v1",
+      "displayName": "Badland Frontline Reforger",
+      "widthKm": 30,
+      "heightKm": 30,
+      "areaKm2": 900,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "badland-frontline-reforger-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_BADLAND_FRONTLINE_REFORGER",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "rugged-coastal-island-forest-and-abandoned-military-bases",
+      "allowProceduralTerrain": true
+    },
+    {
+      "id": "dune-the-buried-dawn-v1",
+      "displayName": "DUNE THE BURIED DAWN",
+      "widthKm": 35,
+      "heightKm": 35,
+      "areaKm2": 1225,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "dune-the-buried-dawn-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_DUNE_THE_BURIED_DAWN",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "arid-dune-sea-oases-and-buried-cities",
+      "allowProceduralTerrain": true
     }
   ],
-  "mapCount": 76,
+  "mapCount": 78,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
