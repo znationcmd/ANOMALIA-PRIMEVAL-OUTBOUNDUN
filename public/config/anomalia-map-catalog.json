@@ -2187,9 +2187,35 @@
       "validation": "catalog-planned",
       "terrainBiome": "arid-dune-sea-oases-and-buried-cities",
       "allowProceduralTerrain": true
+    },
+    {
+      "id": "revolution-grok-v1",
+      "displayName": "RÉVOLUTION GROK",
+      "widthKm": 22,
+      "heightKm": 22,
+      "areaKm2": 484,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "revolution-grok-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_REVOLUTION_GROK",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "temperate-industrial-city-and-wooded-outskirts",
+      "allowProceduralTerrain": true,
+      "revolutionGrokCampaign": {
+        "locations": [
+          "Centre-ville et place des rassemblements",
+          "Métro fermé et galeries de maintenance",
+          "Ceinture industrielle",
+          "Refuges de la périphérie boisée"
+        ],
+        "gameplay": "Les groupes remettent certains quartiers sous tension pour ouvrir des accès et ravitailler leurs refuges. Chaque remise en service change les trajets disponibles et attire des infectés.",
+        "quest": "La Dernière Fréquence",
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 78,
+  "mapCount": 79,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
