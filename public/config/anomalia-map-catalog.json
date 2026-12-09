@@ -2125,9 +2125,41 @@
         },
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "rust-and-oxide-v1",
+      "displayName": "RUST AND OXIDE",
+      "widthKm": 18,
+      "heightKm": 18,
+      "areaKm2": 324,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "rust-and-oxide-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_RUST_AND_OXIDE",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "abandoned-industrial-basin-and-flooded-quarries",
+      "allowProceduralTerrain": true,
+      "rustAndOxideCampaign": {
+        "locations": [
+          "Aciérie des Forges Basses",
+          "Triages ferroviaires de Traverse",
+          "Carrières inondées de Rougemarne",
+          "Cités ouvrières et ateliers des Hautes Forges"
+        ],
+        "multiplayer": [
+          "Récupérer du métal et des pièces dans le bassin industriel, puis les ramener aux ateliers pour réparer les véhicules et équiper les refuges.",
+          "Les pompes de la carrière libèrent temporairement des galeries de récupération. Leur bruit attire les infectés, ce qui oblige les équipes à choisir leur voie de retour."
+        ],
+        "quest": {
+          "name": "Le Dernier Remorquage",
+          "objective": "Remettre une draisine en service pour rapatrier les pièces d’un ancien convoi et rouvrir l’atelier du refuge."
+        },
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 75,
+  "mapCount": 76,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
