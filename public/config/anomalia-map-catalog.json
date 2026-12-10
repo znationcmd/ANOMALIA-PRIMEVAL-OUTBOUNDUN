@@ -2217,9 +2217,9 @@
     {
       "id": "anghkooey-saw-v1",
       "displayName": "ANGHKOOEY SAW",
-      "widthKm": 10,
-      "heightKm": 10,
-      "areaKm2": 100,
+      "widthKm": 18,
+      "heightKm": 18,
+      "areaKm2": 324,
       "independentWorld": true,
       "serverSelectable": false,
       "saveNamespace": "anghkooey-saw-v1",
@@ -2227,7 +2227,17 @@
       "catalogueClass": "future-planned-or-in-development",
       "validation": "catalog-planned",
       "terrainBiome": "foggy-forest-and-isolated-villages",
-      "allowProceduralTerrain": true
+      "allowProceduralTerrain": true,
+      "anghkooeySawCampaign": {
+        "locations": [
+          "Village central",
+          "Hameaux isolés",
+          "Forêt brumeuse",
+          "Scierie abandonnée au fond de la vallée",
+          "Refuges de nuit"
+        ],
+        "implementationStatus": "planned"
+      }
     }
   ],
   "mapCount": 80,
