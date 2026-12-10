@@ -2213,9 +2213,24 @@
         "quest": "La Dernière Fréquence",
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "anghkooey-saw-v1",
+      "displayName": "ANGHKOOEY SAW",
+      "widthKm": 10,
+      "heightKm": 10,
+      "areaKm2": 100,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "anghkooey-saw-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_ANGHKOOEY_SAW",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "foggy-forest-and-isolated-villages",
+      "allowProceduralTerrain": true
     }
   ],
-  "mapCount": 79,
+  "mapCount": 80,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
