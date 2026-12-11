@@ -2279,9 +2279,24 @@
         "gameplay": "Les groupes partent de nuit à la recherche de ravitaillement. Des appels radio imitent la voix de survivants disparus et les attirent vers les secteurs infestés. Des traces de créatures géantes apparaissent aux abords des anciens refuges.",
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "the-purge-v1",
+      "displayName": "THE PURGE",
+      "widthKm": 25,
+      "heightKm": 25,
+      "areaKm2": 625,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "the-purge-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_THE_PURGE",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "dense-city-and-evacuated-suburbs",
+      "allowProceduralTerrain": true
     }
   ],
-  "mapCount": 82,
+  "mapCount": 83,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
