@@ -2238,9 +2238,24 @@
         ],
         "implementationStatus": "planned"
       }
+    },
+    {
+      "id": "legacy-nexodus-v1",
+      "displayName": "LEGACY NEXODUS",
+      "widthKm": 30,
+      "heightKm": 30,
+      "areaKm2": 900,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "legacy-nexodus-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_LEGACY_NEXODUS",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "forested-mountain-valleys-and-abandoned-evacuation-corridor",
+      "allowProceduralTerrain": true
     }
   ],
-  "mapCount": 80,
+  "mapCount": 81,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
