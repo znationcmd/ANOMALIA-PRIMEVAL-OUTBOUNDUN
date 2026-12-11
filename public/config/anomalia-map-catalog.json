@@ -2253,9 +2253,35 @@
       "validation": "catalog-planned",
       "terrainBiome": "forested-mountain-valleys-and-abandoned-evacuation-corridor",
       "allowProceduralTerrain": true
+    },
+    {
+      "id": "extinction-anomaliaz-v1",
+      "displayName": "EXTINCTION ANOMALIA’Z",
+      "widthKm": 25,
+      "heightKm": 25,
+      "areaKm2": 625,
+      "independentWorld": true,
+      "serverSelectable": false,
+      "saveNamespace": "extinction-anomaliaz-v1",
+      "plannedUnrealPackage": "/Game/Maps/PRIGIMALIA_EXTINCTION_ANOMALIAZ",
+      "catalogueClass": "future-planned-or-in-development",
+      "validation": "catalog-planned",
+      "terrainBiome": "dark-forested-highlands-and-abandoned-quarantine-settlements",
+      "allowProceduralTerrain": true,
+      "extinctionAnomaliazCampaign": {
+        "dedication": "Clin d’œil à la communauté Valhalla Extinction et à ses serveurs DayZ et ARK.",
+        "locations": [
+          "Refuge Valhalla",
+          "Villages de la vallée évacuée",
+          "Forêt des Balises",
+          "Station de quarantaine souterraine"
+        ],
+        "gameplay": "Les groupes partent de nuit à la recherche de ravitaillement. Des appels radio imitent la voix de survivants disparus et les attirent vers les secteurs infestés. Des traces de créatures géantes apparaissent aux abords des anciens refuges.",
+        "implementationStatus": "planned"
+      }
     }
   ],
-  "mapCount": 81,
+  "mapCount": 82,
   "catalogAudit": {
     "confirmedNamedMaps": 19,
     "verifiedSourcePackages": 6,
