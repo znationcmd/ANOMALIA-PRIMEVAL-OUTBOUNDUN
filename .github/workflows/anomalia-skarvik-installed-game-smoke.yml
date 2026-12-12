@@ -41,7 +41,8 @@ jobs:
           $out=Join-Path $workspace ('installed-final-map-smoke-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)
           New-Item -ItemType Directory -Path $out -Force|Out-Null
           $stdout=Join-Path $out 'game-stdout.log';$stderr=Join-Path $out 'game-stderr.log'
-          $launchArgs=@($shortcut.Arguments,'-windowed','-ResX=1280','-ResY=720','-log','-stdout','-FullStdOutLogOutput')
+          $runtimeLog=Join-Path $out 'game-runtime.log'
+          $launchArgs=@($shortcut.Arguments,'-windowed','-ResX=1280','-ResY=720','-log','-stdout','-FullStdOutLogOutput',(('-abslog="{0}"' -f $runtimeLog)))
           $proc=$null;$alive=$false;$exitCode=$null;$mapLoadLine=$null
           try{
             $proc=Start-Process -FilePath $exe -ArgumentList $launchArgs -WorkingDirectory (Split-Path $exe -Parent) -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
@@ -51,9 +52,8 @@ jobs:
             $logs=@()
             if(Test-Path $stdout){$logs+=@(Get-Content -LiteralPath $stdout -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}
             if(Test-Path $stderr){$logs+=@(Get-Content -LiteralPath $stderr -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}
-            $savedLogs=Join-Path (Split-Path $exe -Parent) 'AnomaliaPrimeval\Saved\Logs'
-            if(Test-Path $savedLogs){$latest=Get-ChildItem -LiteralPath $savedLogs -Filter '*.log' -File|Sort-Object LastWriteTime -Descending|Select-Object -First 1;if($latest){$logs+=@(Get-Content -LiteralPath $latest.FullName -Tail 3000 -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}}
-            $mapMatch=$logs|Where-Object{$_ -match '(?i)(LoadMap|Browse|Bringing World).*(PRIGIMALIA_SKARVIK_FINAL_v1)'}|Select-Object -First 1
+            if(Test-Path -LiteralPath $runtimeLog){$logs+=@(Get-Content -LiteralPath $runtimeLog -Tail 6000)}
+            $mapMatch=$logs|Where-Object{$_ -match '(?i)(Bringing World|Took .* to LoadMap).*(PRIGIMALIA_SKARVIK_FINAL_v1)'}|Select-Object -First 1
             if($mapMatch){$mapLoadLine=$mapMatch.ToString()}
             if($logs.Count){$logs|Select-String -Pattern 'PRIGIMALIA_SKARVIK_FINAL_v1|LoadMap|Browse|Bringing World|Error:|Fatal'|Select-Object -Last 40|ForEach-Object{Write-Host ('GAME_LOG '+$_.Line.ToString())}}
           }finally{
@@ -68,5 +68,5 @@ jobs:
         if: always()
         with:
           name: installed-skarvik-final-map-smoke
-          path: installed-final-map-smoke-${{ github.run_id }}\result.json
+          path: installed-final-map-smoke-${{ github.run_id }}-${{ github.run_attempt }}/*
           if-no-files-found: warn
