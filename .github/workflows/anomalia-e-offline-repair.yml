@@ -18,7 +18,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD') { throw 'Unexpected runner' }
-          $volume = Get-Volume -DriveLetter E
+          Get-Volume | Select-Object DriveLetter,FileSystemLabel,FileSystem,HealthStatus,OperationalStatus,Size | Format-Table -AutoSize
+          $volume = Get-Volume -DriveLetter E -ErrorAction SilentlyContinue
+          if (!$volume) { throw 'Windows has not mounted E:; CHKDSK cannot run on an absent volume' }
           if ($volume.FileSystem -ne 'NTFS' -or !(Test-Path -LiteralPath 'E:\ANOMALIAZ\Builds' -PathType Container)) { throw 'The expected ANOMALIA NTFS volume is missing' }
           if (@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue).Count) { throw 'Close the active Unreal or ANOMALIA session before repairing E:' }
           $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
