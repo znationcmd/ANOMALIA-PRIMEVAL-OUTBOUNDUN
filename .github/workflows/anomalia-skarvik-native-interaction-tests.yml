@@ -16,7 +16,7 @@ jobs:
         with:
           clean: false
           persist-credentials: false
-      - name: Run the real project door and loot automation tests in isolated transient worlds
+      - name: Verify native door collision and loot transactions
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference='Stop'
