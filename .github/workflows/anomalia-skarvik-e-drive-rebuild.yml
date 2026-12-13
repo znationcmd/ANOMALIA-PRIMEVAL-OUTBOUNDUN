@@ -17,12 +17,15 @@ jobs:
           clean: false
           persist-credentials: false
       - name: Verify E filesystem before writing build files
-        shell: cmd
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
-          if /I not "%RUNNER_NAME%"=="ANOMALIA-PC" exit /b 1
-          if /I not "%COMPUTERNAME%"=="CMD" exit /b 1
-          chkdsk E:
-          exit /b %ERRORLEVEL%
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -ine 'ANOMALIA-PC' -or $env:COMPUTERNAME -ine 'CMD'){throw 'Unexpected Windows PC runner'}
+          $volume=Get-Volume -DriveLetter E -ErrorAction Stop
+          $volume | Select-Object DriveLetter,FileSystem,HealthStatus,OperationalStatus,SizeRemaining | Format-List
+          if($volume.FileSystem -ne 'NTFS' -or $volume.HealthStatus -ne 'Healthy' -or @($volume.OperationalStatus) -notcontains 'OK'){throw 'E: is not a healthy NTFS volume; build stopped before writing'}
+          $ntfs=Get-CimInstance Win32_Volume -Filter "DriveLetter = 'E:'"
+          if($ntfs.DirtyBitSet -isnot [bool] -or $ntfs.DirtyBitSet){throw 'E: NTFS clean state could not be verified'}
       - name: Clone source project to E without caches or saved state
         timeout-minutes: 180
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
@@ -40,7 +43,7 @@ jobs:
           Write-Host ('BUILD_PREFLIGHT_D_FREE_GIB='+[math]::Round($d.Free/1GB,2))
           Write-Host ('BUILD_PREFLIGHT_E_FREE_GIB='+[math]::Round($e.Free/1GB,2))
           if($e.Free -lt 60GB){throw 'Not enough E drive space for project copy and packaging'}
-          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1'
+          $root='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}'
           if((Test-Path (Join-Path $root 'runtime-report.json')) -or @(Get-ChildItem -LiteralPath (Join-Path $root 'package') -ErrorAction SilentlyContinue).Count){throw 'Existing game package or runtime report found; refusing reuse'}
           $clone=Join-Path $root 'unreal';$out=Join-Path $root 'package';$tmp=Join-Path $root 'tmp';$ddc=Join-Path $root 'DerivedDataCache'
           New-Item -ItemType Directory -Force -Path $clone,$out,$tmp,$ddc|Out-Null
@@ -122,7 +125,8 @@ jobs:
           Write-Host ('SKARVIK_PACKAGE_GIB='+[math]::Round($pkgBytes/1GB,2))
           if(@(Get-Process UnrealEditor,UnrealEditor-Cmd,UnrealBuildTool,AnomaliaPrimeval,AnomaliaZPrigimalia -ErrorAction SilentlyContinue|Where-Object{-not $_.HasExited}).Count){throw 'Unexpected game/editor process before smoke test'}
           $stdout=Join-Path $env:ANOMALIA_BUILD_ROOT 'runtime.stdout.log';$stderr=Join-Path $env:ANOMALIA_BUILD_ROOT 'runtime.stderr.log'
-          $args=@($map,'-d3d11','-sm5','-windowed','-ResX=1280','-ResY=720','-log','-stdout','-FullStdOutLogOutput')
+          $runtime=Join-Path $env:ANOMALIA_BUILD_ROOT 'runtime.game.log'
+          $args=@($map,'-d3d11','-sm5','-windowed','-ResX=1280','-ResY=720','-log','-stdout','-FullStdOutLogOutput',(('-abslog="{0}"' -f $runtime)))
           $proc=$null;$alive=$false
           try{
             $proc=Start-Process -FilePath $exe.FullName -ArgumentList $args -WorkingDirectory $exe.DirectoryName -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
@@ -130,10 +134,9 @@ jobs:
             $proc.Refresh();$alive=!$proc.HasExited
             $logs=@()
             foreach($f in @($stdout,$stderr)){if(Test-Path $f){$logs+=@(Get-Content -LiteralPath $f -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}}
-            $saved=Join-Path $exe.DirectoryName 'AnomaliaPrimeval\Saved\Logs'
-            if(Test-Path $saved){$last=Get-ChildItem $saved -Filter '*.log' -File|Sort-Object LastWriteTime -Descending|Select-Object -First 1;if($last){$logs+=@(Get-Content -LiteralPath $last.FullName -Tail 6000 -ErrorAction SilentlyContinue|ForEach-Object{$_.ToString()})}}
+            if(Test-Path -LiteralPath $runtime){$logs+=@(Get-Content -LiteralPath $runtime -Tail 6000)}
             $logs|Where-Object{$_ -match '(?i)PRIGIMALIA_SKARVIK_FINAL_v1|LogRHI:|LogMaterial: Error|Failed to compile Material|uncooked shader map|Fatal error|LogWorldPartition: Display'}|Select-Object -Last 80|ForEach-Object{Write-Host ('SKARVIK_RUNTIME '+$_.ToString())}
-            $mapObserved=[bool]($logs|Where-Object{$_ -match '(?i)(LoadMap|Browse|Bringing World).*(PRIGIMALIA_SKARVIK_FINAL_v1)'}|Select-Object -First 1)
+            $mapObserved=[bool]($logs|Where-Object{$_ -match '(?i)(Bringing World|Took .* to LoadMap).*(PRIGIMALIA_SKARVIK_FINAL_v1)'}|Select-Object -First 1)
             $materialErrors=@($logs|Where-Object{$_ -match 'LogMaterial: Error|Failed to compile Material|uncooked shader map'}).Count
           }finally{
             if($proc){$proc.Refresh();if(!$proc.HasExited){$null=$proc.CloseMainWindow();if(!$proc.WaitForExit(8000)){Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue}}}
@@ -161,7 +164,7 @@ jobs:
         if: always()
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
-          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\robocopy.log'
+          $log='E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log'
           if(Test-Path -LiteralPath $log){
             Get-Content -LiteralPath $log -Tail 60
           } else {
@@ -172,9 +175,9 @@ jobs:
         with:
           name: anomalia-skarvik-e-drive-rebuild-report
           path: |
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\buildcookrun.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\runtime-report.json
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\runtime.stdout.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\runtime.stderr.log
-            E:\ANOMALIAZ\Builds\SKARVIK-SM5-46724456935-1\robocopy.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\buildcookrun.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime-report.json
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stdout.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\runtime.stderr.log
+            E:\ANOMALIAZ\Builds\SKARVIK-SM5-${{ github.run_id }}-${{ github.run_attempt }}\robocopy.log
           if-no-files-found: warn
