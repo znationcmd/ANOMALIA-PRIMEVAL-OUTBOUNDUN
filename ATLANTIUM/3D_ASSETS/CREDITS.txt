@@ -1,0 +1,14 @@
+ATLANTIUM — Underwater Reef Base pack
+
+Models: Underwater Reef Base, Habitat Hub Dome, Submarine Hangar,
+Garden Dome, Coral Reef Mound, and Kelp Forest.
+Creator: vinish.dev (https://vinish.dev/free-3d-models/)
+Source: https://vinish.dev/free-3d-models/adventure-game-worlds/underwater-reef-base
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License text: https://creativecommons.org/licenses/by/4.0/
+Changes: None. These GLB files are the publisher's original downloads.
+Keep this attribution with redistributed assets and in the game's credits.
+
+The complete scene covers 200 × 200 m and includes Mini_Sub and Research_Sub
+as model nodes. This pack does not include water, working vehicles, a diving suit,
+an underwater scooter, or the playable ATLANTIUM map.
