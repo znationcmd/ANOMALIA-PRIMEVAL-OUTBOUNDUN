@@ -1,0 +1,39 @@
+{
+  "name": "WAR OF THE TRIPODS",
+  "game": "ANOMALIA’Z PRIGIMALIA",
+  "sizeKm": [
+    48,
+    48
+  ],
+  "areaKm2": 2304,
+  "status": "design_pending_unreal_import",
+  "environment": "Terrestrial mountainous military survival horror; no lunar environment",
+  "worldPartition": true,
+  "terrain": [
+    "conifer forests",
+    "snowy mountains",
+    "rivers",
+    "waterfalls",
+    "ravines"
+  ],
+  "locations": [
+    "military camps",
+    "underground bunkers",
+    "abandoned towns and villages",
+    "destroyed convoys"
+  ],
+  "gameplay": [
+    "autonomous giant alien tripods",
+    "fog",
+    "storms",
+    "dark nights",
+    "drivable military vehicles",
+    "reconnaissance",
+    "survival",
+    "extraction"
+  ],
+  "assets": {
+    "policy": "Free commercially usable original models with attribution where required",
+    "imported": false
+  }
+}
