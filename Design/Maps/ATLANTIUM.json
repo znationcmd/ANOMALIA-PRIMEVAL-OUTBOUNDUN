@@ -1,0 +1,82 @@
+{
+  "name": "ATLANTIUM",
+  "game": "ANOMALIA’Z PRIGIMALIA",
+  "sizeKm": [
+    48,
+    48
+  ],
+  "areaKm2": 2304,
+  "status": "design_pending_unreal_import",
+  "worldPartition": true,
+  "environment": "underwater",
+  "features": [
+    "habitable underwater stations",
+    "airlocks",
+    "glass tunnels",
+    "submarine hangars",
+    "wrecks",
+    "abyssal caves",
+    "oxygen",
+    "pressure",
+    "temperature",
+    "battery",
+    "underwater base building"
+  ],
+  "vehicles": [
+    "mini submarine",
+    "underwater scooter",
+    "research submarine"
+  ],
+  "equipment": [
+    "diving suit",
+    "deep sea suit",
+    "oxygen tank",
+    "mask",
+    "fins",
+    "rebreather"
+  ],
+  "assets": [
+    {
+      "type": "mini submarine",
+      "url": "https://sketchfab.com/3d-models/submarine-e55fa485c92949818b1f10adf1fc3c73",
+      "author": "IrisProcess",
+      "license": "CC BY",
+      "imported": false
+    },
+    {
+      "type": "underwater scooter",
+      "url": "https://sketchfab.com/3d-models/navt-underwater-bike-823e6819d4c642fd82830669cce57067",
+      "author": "Invisiprim",
+      "license": "CC BY",
+      "imported": false
+    },
+    {
+      "type": "research submarine",
+      "url": "https://sketchfab.com/3d-models/atlantic-explorer-submarinefbx-9e9d1a462983469ebdca2a77f5249b12",
+      "author": "JosephWPugsley",
+      "license": "CC BY",
+      "imported": false
+    },
+    {
+      "type": "diving suit",
+      "url": "https://sketchfab.com/3d-models/aqua-explorer-2b3029af274b41809ed5d964e0077d58",
+      "author": "Ar3Designer",
+      "license": "CC BY",
+      "imported": false
+    },
+    {
+      "type": "deep sea suit",
+      "url": "https://sketchfab.com/3d-models/steampunk-styled-combat-diving-suit-7f246e66cf9549cda7e5a870377023f9",
+      "author": "HighPolyDensity",
+      "license": "CC BY",
+      "imported": false
+    },
+    {
+      "type": "modular station",
+      "url": "https://vinish.dev/free-3d-models/adventure-game-worlds/underwater-reef-base",
+      "author": "Vinish.Dev",
+      "license": "CC BY",
+      "imported": false
+    }
+  ]
+}
