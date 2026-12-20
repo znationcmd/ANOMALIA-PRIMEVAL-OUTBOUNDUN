@@ -1,0 +1,56 @@
+name: ATLANTIUM free assets
+on:
+  push:
+    paths:
+      - '.github/workflows/atlantium-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Download and validate six GLB models
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import struct, json
+          url='https://vinish.dev/free-3d-models/adventure-game-worlds/underwater-reef-base'
+          names=['Underwater Reef Base','Habitat Hub Dome','Submarine Hangar','Garden Dome','Coral Reef Mound','Kelp Forest']
+          out=Path('ATLANTIUM/3D_ASSETS')
+          out.mkdir(parents=True,exist_ok=True)
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(accept_downloads=True)
+              for name in names:
+                  page.goto(url,wait_until='domcontentloaded',timeout=45000)
+                  heading=page.get_by_role('heading',name=name,exact=True)
+                  card=heading.locator('xpath=ancestor::*[.//*[normalize-space(text())="View and download"]][1]')
+                  card.get_by_text('View and download',exact=True).first.click()
+                  link=page.get_by_text('Download GLB',exact=True).first
+                  link.wait_for(state='visible',timeout=45000)
+                  with page.expect_download(timeout=60000) as dl:
+                      link.click()
+                  path=out/(name.replace(' ','_')+'.glb')
+                  dl.value.save_as(path)
+                  data=path.read_bytes()
+                  assert len(data)>20 and data[:4]==b'glTF' and struct.unpack_from('<II',data,4)==(2,len(data)),name
+                  print(name,len(data))
+              browser.close()
+          (out/'CREDITS.txt').write_text('Models by vinish.dev\nSource: '+url+'\nLicense: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\nOriginal unmodified files.\n')
+          PY
+      - name: Commit verified assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ATLANTIUM/3D_ASSETS
+          git diff --cached --quiet || git commit -m "Import six licensed ATLANTIUM GLB assets"
+          git push
