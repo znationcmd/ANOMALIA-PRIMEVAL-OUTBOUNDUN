@@ -1,0 +1,44 @@
+name: CMD Hosting - Svartalfheim host preflight
+on:
+  push:
+    branches: ['ops/cmd-hosting-svartalfheim-20261230']
+    paths: ['.github/workflows/cmd-hosting-svartalfheim-probe.yml']
+permissions:
+  contents: read
+concurrency:
+  group: anomalia-ue5-native-host
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'znationcmd/ANOMALIA-PRIMEVAL-OUTBOUNDUN' && github.event_name == 'push'
+    runs-on: [self-hosted, Windows, X64, anomalia-ue5]
+    timeout-minutes: 5
+    steps:
+      - name: Confirm CMD Hosting on the authorized Windows runner
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $registry = Join-Path $env:APPDATA 'CMDHostingAgent\servers.json'
+          $home = Join-Path $env:LOCALAPPDATA 'CMDHosting\RentalWorkerV2'
+          $hasRegistry = Test-Path -LiteralPath $registry -PathType Leaf
+          $expected = $false
+          if ($hasRegistry) {
+            $data = Get-Content -LiteralPath $registry -Raw | ConvertFrom-Json
+            $expected = @($data.servers | Where-Object { $_.name -eq 'ARK VALHALLA EXTINCTION FR' -or $_.name -eq 'DayZ Lux PC' }).Count -gt 0
+          }
+          $worker = (Test-Path -LiteralPath (Join-Path $home 'CMDHostingRentalWorkerV2.ps1') -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $home 'settings.json') -PathType Leaf)
+          $games = @(Get-Process -Name @('ArkAscendedServer','DayZServer_x64','ArmaReforgerServer','7DaysToDieServer','PalServer','FactoryServer') -ErrorAction SilentlyContinue)
+          $os = Get-CimInstance Win32_OperatingSystem
+          $drives = @([IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady -and $_.DriveType -eq 'Fixed' -and $_.AvailableFreeSpace -ge 120GB } | ForEach-Object { $_.Name.Substring(0,1) })
+          $ready = $hasRegistry -and $expected -and $worker
+          $result = @{
+            expectedCmdHostingProfile = $ready
+            activeGame = ($games.Count -gt 0)
+            memoryPreparationAllowed = (($os.TotalVisibleMemorySize / 1MB) -ge 12 -and ($os.FreePhysicalMemory / 1MB) -ge 4)
+            memoryAutomaticStartAllowed = (($os.TotalVisibleMemorySize / 1MB) -ge 32 -and ($os.FreePhysicalMemory / 1MB) -ge 24)
+            eligibleDriveLetters = $drives
+          }
+          Write-Host ('CMD_HOSTING_PREFLIGHT ' + (ConvertTo-Json $result -Compress))
+          if (-not $ready) { throw 'Expected existing CMD Hosting installation not found in this Windows account. No changes made.' }
+          if ($games.Count -gt 0) { throw 'Another dedicated server is running; no installation attempted.' }
+          if (-not $result.memoryPreparationAllowed -or $drives.Count -eq 0) { throw 'Host capacity not sufficient for preparation; no changes made.' }
