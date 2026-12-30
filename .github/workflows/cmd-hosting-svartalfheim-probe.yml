@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: anomalia-ue5-native-host
+  group: cmd-hosting-svartalfheim-readonly-preflight
   cancel-in-progress: false
 jobs:
   preflight:
